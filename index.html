@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive // Terminal Node 04</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['Share Tech Mono', 'monospace'],
+                        display: ['Bebas Neue', 'sans-serif'],
+                        body: ['Rajdhani', 'sans-serif']
+                    },
+                    colors: {
+                        blame: { void: '#060608', dust: '#e8e8ec', hazard: '#facc15' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --hazard: #facc15;
+            --blood: #dc2626;
+            --void: #060608;
+            --zinc: #18181b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: var(--void);
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        /* ── NOISE TEXTURE ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* ── SCANLINE ── */
+        .scanline {
+            position: fixed; inset: 0; z-index: 999; pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+        }
+
+        /* ── SCAN SWEEP ── */
+        .scan-sweep {
+            position: fixed; left: 0; right: 0; height: 2px; z-index: 998; pointer-events: none;
+            background: linear-gradient(to right, transparent 0%, rgba(250,204,21,0.15) 40%, rgba(250,204,21,0.4) 50%, rgba(250,204,21,0.15) 60%, transparent 100%);
+            animation: sweep 8s linear infinite;
+            top: -2px;
+        }
+        @keyframes sweep { 0%{top:-2px} 100%{top:100vh} }
+
+        /* ── VIGNETTE ── */
+        .vignette {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+        }
+
+        /* ── GRID BACKGROUND ── */
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(250,204,21,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(250,204,21,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+        }
+
+        /* ── CORNER MARKS ── */
+        .corner-mark {
+            position: fixed; width: 40px; height: 40px; z-index: 50; pointer-events: none;
+        }
+        .corner-mark::before, .corner-mark::after { content: ''; position: absolute; background: rgba(250,204,21,0.4); }
+        .corner-mark::before { width: 100%; height: 1px; top: 0; left: 0; }
+        .corner-mark::after  { width: 1px; height: 100%; top: 0; left: 0; }
+        .corner-tl { top: 16px; left: 16px; }
+        .corner-tr { top: 16px; right: 16px; transform: scaleX(-1); }
+        .corner-bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+        .corner-br { bottom: 16px; right: 16px; transform: scale(-1); }
+
+        /* ── HEADER ── */
+        #main-header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+            height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem;
+            border-bottom: 1px solid rgba(250,204,21,0.08);
+            background: linear-gradient(to bottom, rgba(6,6,8,0.95), rgba(6,6,8,0.6));
+            backdrop-filter: blur(20px);
+        }
+
+        .header-node-id {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(250,204,21,0.5);
+        }
+
+        .header-node-id span {
+            color: #facc15;
+            font-size: 13px;
+        }
+
+        /* ── SPECTRUM BUTTON ── */
+        #themeToggle {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border: 1px solid rgba(250,204,21,0.2);
+            background: transparent;
+            color: rgba(250,204,21,0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        #themeToggle::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--hazard);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+        #themeToggle:hover { color: #000; border-color: var(--hazard); }
+        #themeToggle:hover::before { transform: translateX(0); }
+
+        /* ── STATUS DOTS ── */
+        .status-row { display: flex; align-items: center; gap: 1.5rem; }
+        .status-dot { display: flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.2); }
+        .status-dot::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .status-dot.active { color: rgba(250,204,21,0.6); }
+        .status-dot.active::before { background: #facc15; box-shadow: 0 0 6px #facc15; animation: blink 2s ease-in-out infinite; }
+        .status-dot.warn { color: rgba(220,38,38,0.6); }
+        .status-dot.warn::before { background: #dc2626; box-shadow: 0 0 6px #dc2626; animation: blink 0.8s ease-in-out infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* ── MAIN LAYOUT ── */
+        #app {
+            position: relative; z-index: 10;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 340px 380px;
+            grid-template-rows: 64px 1fr 48px;
+            gap: 0;
+        }
+
+        /* ── CHARACTER COLUMN ── */
+        #char-col {
+            grid-column: 1;
+            grid-row: 2;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        #char-col::after {
+            content: '';
+            position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+            background: linear-gradient(to top, var(--void), transparent);
+            pointer-events: none; z-index: 2;
+        }
+
+        #charImg {
+            height: 80vh;
+            max-height: 680px;
+            object-fit: contain;
+            position: relative; z-index: 1;
+            filter: drop-shadow(0 0 60px rgba(250,204,21,0.08));
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+        }
+        #charImg:hover { transform: scale(1.03); filter: drop-shadow(0 0 80px rgba(250,204,21,0.15)); }
+
+        /* Nav buttons */
+        .nav-cluster {
+            position: absolute; left: 2rem; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 8px; z-index: 10;
+        }
+        .nav-btn {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(250,204,21,0.15);
+            background: rgba(6,6,8,0.8);
+            color: rgba(250,204,21,0.4);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(8px);
+        }
+        .nav-btn:hover { border-color: var(--hazard); color: var(--hazard); background: rgba(250,204,21,0.1); box-shadow: 0 0 12px rgba(250,204,21,0.15); }
+
+        /* Character tag */
+        #charTag {
+            position: absolute;
+            top: 120px; right: -8px; z-index: 20;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 0.05em;
+            background: var(--hazard);
+            color: #000;
+            padding: 4px 20px 4px 16px;
+            transform: rotate(2deg);
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.5), 0 0 30px rgba(250,204,21,0.3);
+            clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+            line-height: 1;
+        }
+
+        /* Char index */
+        .char-index {
+            position: absolute; bottom: 3rem; left: 2rem; z-index: 10;
+            font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+            color: rgba(250,204,21,0.3);
+        }
+        .char-index span { color: rgba(250,204,21,0.7); font-size: 11px; }
+
+        /* ── INFO PANEL ── */
+        #info-panel {
+            grid-column: 2;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem 1.5rem 2rem 0;
+            border-left: 1px solid rgba(250,204,21,0.06);
+        }
+
+        .info-label {
+            font-size: 9px; letter-spacing: 0.5em; text-transform: uppercase;
+            color: rgba(250,204,21,0.35); margin-bottom: 0.5rem;
+        }
+
+        #charNameDisplay {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            line-height: 0.9;
+            letter-spacing: 0.02em;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 40px rgba(250,204,21,0.1);
+        }
+
+        .info-divider {
+            width: 40px; height: 1px;
+            background: linear-gradient(to right, var(--hazard), transparent);
+            margin-bottom: 1.25rem;
+        }
+
+        #charDesc {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.45);
+            font-weight: 300;
+            margin-bottom: 2rem;
+            min-height: 80px;
+        }
+
+        .classification-block {
+            border-left: 2px solid rgba(250,204,21,0.3);
+            padding: 0.75rem 1rem;
+            background: rgba(250,204,21,0.03);
+            margin-bottom: 1.5rem;
+        }
+
+        .classification-label { font-size: 8px; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(250,204,21,0.3); display: block; margin-bottom: 4px; }
+        #charClass { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.1em; color: rgba(250,204,21,0.8); }
+
+        /* Dossier CTA */
+        #dossierBtn {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+            padding: 10px 20px;
+            border: 1px solid rgba(250,204,21,0.25);
+            background: transparent;
+            color: rgba(250,204,21,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: fit-content;
+            position: relative; overflow: hidden;
+        }
+        #dossierBtn::after {
+            content: '→';
+            margin-left: 8px;
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+        #dossierBtn:hover { color: #000; border-color: var(--hazard); background: var(--hazard); }
+        #dossierBtn:hover::after { transform: translateX(4px); }
+
+        /* ── ARCHIVES COLUMN ── */
+        #archives-col {
+            grid-column: 3;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem 2rem 2rem 1.5rem;
+            border-left: 1px solid rgba(250,204,21,0.06);
+            position: relative;
+        }
+
+        .archives-header {
+            display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .archives-title {
+            font-size: 9px; letter-spacing: 0.5em; text-transform: uppercase;
+            color: rgba(250,204,21,0.3);
+            animation: flicker 5s ease-in-out infinite;
+        }
+        @keyframes flicker { 0%,100%{opacity:0.3} 50%{opacity:0.18} }
+        .archives-count {
+            font-size: 9px; color: rgba(250,204,21,0.2); letter-spacing: 0.2em;
+            margin-left: auto;
+        }
+
+        /* Scroll list */
+        .archives-scroll {
+            flex: 1;
+            max-height: 58vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            display: flex; flex-direction: column; gap: 2px;
+            position: relative;
+        }
+        .archives-scroll::-webkit-scrollbar { display: none; }
+
+        /* Fade bottom */
+        #archives-col::after {
+            content: '';
+            position: absolute; bottom: 3rem; left: 1.5rem; right: 2rem; height: 60px;
+            background: linear-gradient(to top, var(--void), transparent);
+            pointer-events: none; z-index: 2;
+            transition: opacity 0.4s;
+        }
+        #archives-col.at-bottom::after { opacity: 0; }
+
+        /* Archive entries */
+        .archive-entry {
+            opacity: 0; transform: translateX(16px);
+            animation: slideIn 0.4s ease forwards;
+        }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+        .archive-entry:nth-child(1){animation-delay:0.5s}
+        .archive-entry:nth-child(2){animation-delay:0.62s}
+        .archive-entry:nth-child(3){animation-delay:0.74s}
+        .archive-entry:nth-child(4){animation-delay:0.86s}
+        .archive-entry:nth-child(5){animation-delay:0.98s}
+        .archive-entry:nth-child(6){animation-delay:1.10s}
+        .archive-entry:nth-child(7){animation-delay:1.22s}
+        .archive-entry:nth-child(8){animation-delay:1.34s}
+
+        .archive-link {
+            display: block;
+            padding: 12px 14px;
+            border-left: 2px solid transparent;
+            background: rgba(255,255,255,0.02);
+            transition: all 0.25s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .archive-link::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+            background: currentColor;
+            transform: scaleY(0); transform-origin: top;
+            transition: transform 0.25s ease;
+        }
+        .archive-link:hover { background: rgba(255,255,255,0.05); border-left-color: transparent; }
+        .archive-link:hover::before { transform: scaleY(1); }
+
+        .archive-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.7);
+            transition: color 0.25s ease;
+            display: block;
+        }
+        .archive-link:hover .archive-name { color: currentColor; }
+        .archive-sub {
+            font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+            color: rgba(255,255,255,0.2); margin-top: 2px; display: block;
+        }
+
+        /* ── DOMINION ENTRY ── */
+        .dominion-entry {
+            opacity: 0; animation: slideIn 0.4s ease forwards; animation-delay: 1.46s;
+            margin-top: 4px;
+        }
+        .dominion-btn {
+            width: 100%; text-align: left;
+            padding: 12px 14px;
+            background: rgba(220,38,38,0.03);
+            border: none; border-left: 2px solid transparent;
+            cursor: pointer; font-family: 'Share Tech Mono', monospace;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .dominion-btn:hover { background: rgba(220,38,38,0.06); animation: domPulse 1.5s ease-in-out infinite; }
+        @keyframes domPulse { 0%,100%{box-shadow:-3px 0 0 rgba(220,38,38,0)} 50%{box-shadow:-3px 0 15px rgba(220,38,38,0.2)} }
+
+        .dom-redacted { font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #27272a; display: block; transition: all 0.4s ease; }
+        .dom-real { position: absolute; left: 14px; top: 12px; font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #dc2626; opacity: 0; transition: opacity 0.4s ease; }
+        .dominion-btn:hover .dom-redacted { opacity: 0; }
+        .dominion-btn:hover .dom-real { opacity: 1; }
+        .dom-sub { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(220,38,38,0); transition: color 0.4s ease; margin-top: 2px; display: block; }
+        .dominion-btn:hover .dom-sub { color: rgba(220,38,38,0.4); }
+
+        /* ── FOOTER ── */
+        #main-footer {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem;
+            border-top: 1px solid rgba(250,204,21,0.06);
+            background: rgba(6,6,8,0.9);
+        }
+        .footer-text { font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(255,255,255,0.15); }
+
+        /* ── LIGHT MODE ── */
+        .light body { background: #f0f0f2; --void: #f0f0f2; cursor: crosshair; }
+        .light #main-header { background: linear-gradient(to bottom, rgba(240,240,242,0.98), rgba(240,240,242,0.85)); border-bottom-color: rgba(0,0,0,0.08); }
+        .light .grid-bg { background-image: linear-gradient(rgba(0,0,0,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.04) 1px,transparent 1px); }
+        .light #char-col::after, .light #archives-col::after { background: linear-gradient(to top,#f0f0f2,transparent); }
+        .light #info-panel, .light #archives-col { border-color: rgba(0,0,0,0.08); }
+        .light .archive-link { background: rgba(0,0,0,0.03); }
+        .light .archive-link:hover { background: rgba(0,0,0,0.06); }
+        .light .archive-name { color: rgba(0,0,0,0.65); }
+        .light #charDesc { color: rgba(0,0,0,0.45); }
+        .light #charNameDisplay { color: #111; }
+        .light .header-node-id { color: rgba(0,0,0,0.4); }
+        .light .header-node-id span { color: #000; }
+        .light .footer-text { color: rgba(0,0,0,0.2); }
+        .light .archives-count { color: rgba(0,0,0,0.2); }
+        .light #main-footer { background: rgba(240,240,242,0.9); border-top-color: rgba(0,0,0,0.06); }
+        .light .vignette { background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.15) 100%); }
+        .light .dom-redacted { color: #d4d4d8; }
+        .light .classification-block { background: rgba(250,204,21,0.05); }
+
+        /* ── MODAL ── */
+        #dominionModal { display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.92); backdrop-filter:blur(12px); align-items:center; justify-content:center; flex-direction:column; }
+        #dominionModal.active { display:flex; }
+
+        .modal-box { border:1px solid rgba(220,38,38,0.3); background:rgba(6,6,8,0.98); padding:2.5rem; max-width:380px; width:90%; position:relative; text-align:center; }
+        .modal-box::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(220,38,38,0.04),transparent 60%); pointer-events:none; }
+        .modal-corner { position:absolute; width:12px; height:12px; border-color:rgba(220,38,38,0.4); border-style:solid; }
+        .mc-tl{top:-1px;left:-1px;border-width:1px 0 0 1px} .mc-tr{top:-1px;right:-1px;border-width:1px 1px 0 0} .mc-bl{bottom:-1px;left:-1px;border-width:0 0 1px 1px} .mc-br{bottom:-1px;right:-1px;border-width:0 1px 1px 0}
+
+        .warn-step { display:none; }
+        .warn-step.active { display:block; }
+
+        @keyframes wflicker { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .warning-title { animation:wflicker 2s ease-in-out infinite; color:#dc2626; font-size:9px; letter-spacing:0.4em; text-transform:uppercase; margin-bottom:1.5rem; }
+
+        .modal-heading { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:0.05em; color:#fff; margin-bottom:0.75rem; line-height:1.1; }
+        .modal-body { font-size:10px; opacity:0.4; line-height:1.8; margin-bottom:2rem; text-transform:uppercase; letter-spacing:0.05em; font-family:'Rajdhani',sans-serif; }
+
+        .modal-btn { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; padding:8px 20px; border:1px solid; cursor:pointer; transition:all 0.2s; background:transparent; }
+        .modal-btn-confirm { border-color:rgba(220,38,38,0.5); color:#dc2626; margin-right:0.75rem; }
+        .modal-btn-confirm:hover { background:#dc2626; color:#000; }
+        .modal-btn-abort { border-color:rgba(255,255,255,0.12); color:rgba(255,255,255,0.3); }
+        .modal-btn-abort:hover { background:rgba(255,255,255,0.08); color:#fff; }
+
+        .pin-dots { display:flex; justify-content:center; gap:1rem; margin:1.5rem 0; }
+        .pin-dot { width:12px; height:12px; border:1px solid rgba(220,38,38,0.3); border-radius:50%; background:transparent; transition:all 0.15s; }
+        .pin-dot.filled { background:#dc2626; border-color:#dc2626; box-shadow:0 0 8px rgba(220,38,38,0.5); }
+
+        .pin-keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:1rem auto; max-width:180px; }
+        .pin-key { font-family:'Share Tech Mono',monospace; font-size:0.9rem; padding:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:#e4e4e7; cursor:pointer; transition:all 0.15s; }
+        .pin-key:hover { background:rgba(220,38,38,0.12); border-color:rgba(220,38,38,0.3); color:#dc2626; }
+        .pin-key:active { transform:scale(0.95); }
+        .pin-key.wide { grid-column:span 2; }
+
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+        .shake { animation:shake 0.4s ease; }
+
+        .pin-error { font-size:9px; color:#dc2626; letter-spacing:0.2em; text-transform:uppercase; opacity:0; transition:opacity 0.2s; margin-top:0.5rem; min-height:1em; }
+        .pin-error.visible { opacity:1; }
+
+        /* ── RESPONSIVE: hide on tiny screens ── */
+        @media (max-width: 900px) {
+            #app { grid-template-columns: 1fr; grid-template-rows: 64px 1fr auto auto 48px; overflow-y: auto; }
+            body { overflow-y: auto; height: auto; }
+            #char-col { grid-column:1; grid-row:2; min-height:50vh; }
+            #info-panel { grid-column:1; grid-row:3; padding:1.5rem; border-left:none; border-top:1px solid rgba(250,204,21,0.06); }
+            #archives-col { grid-column:1; grid-row:4; padding:1.5rem; border-left:none; border-top:1px solid rgba(250,204,21,0.06); }
+            #archives-col::after { display:none; }
+            .archives-scroll { max-height:none; }
+            #main-footer { grid-row:5; }
+            .nav-cluster { left:1rem; }
+        }
+    </style>
+</head>
+
+<body class="dark">
+
+    <!-- Atmosphere -->
+    <div class="scanline"></div>
+    <div class="scan-sweep"></div>
+    <div class="vignette"></div>
+    <div class="grid-bg"></div>
+
+    <!-- Corner marks -->
+    <div class="corner-mark corner-tl"></div>
+    <div class="corner-mark corner-tr"></div>
+    <div class="corner-mark corner-bl"></div>
+    <div class="corner-mark corner-br"></div>
+
+    <!-- APP GRID -->
+    <div id="app">
+
+        <!-- HEADER -->
+        <header id="main-header" style="grid-column:1/-1; grid-row:1;">
+            <div style="display:flex; align-items:center; gap:1.5rem;">
+                <div style="width:3px; height:28px; background:#facc15; box-shadow:0 0 8px #facc15; animation:blink 2s ease-in-out infinite;"></div>
+                <div class="header-node-id">
+                    Data Stream &nbsp;//&nbsp; <span>Node_ID: 14761195</span>
+                </div>
+                <div class="status-row" style="margin-left:1rem;">
+                    <div class="status-dot active">Online</div>
+                    <div class="status-dot warn">Threat Active</div>
+                    <div class="status-dot">Sector 04</div>
+                </div>
+            </div>
+            <button id="themeToggle">Spectrum</button>
+        </header>
+
+        <!-- CHARACTER COLUMN -->
+        <div id="char-col">
+            <div class="nav-cluster">
+                <button class="nav-btn" onclick="prevChar()">↑</button>
+                <button class="nav-btn" onclick="nextChar()">↓</button>
+            </div>
+
+            <div style="position:relative; cursor:pointer;" id="characterLink">
+                <div id="charTag">Bishop</div>
+                <img id="charImg" src="images/signal-2026-04-27-18-38-35-957.png" alt="Character">
+            </div>
+
+            <div class="char-index">
+                Operative <span id="charIndexNum">01</span> / <span>0<span id="charTotal">3</span></span>
+            </div>
+        </div>
+
+        <!-- INFO PANEL -->
+        <div id="info-panel">
+            <div class="info-label">// Identity File</div>
+            <h2 id="charNameDisplay" class="font-display">Bishop</h2>
+            <div class="info-divider"></div>
+            <p id="charDesc">???</p>
+            <div class="classification-block">
+                <span class="classification-label">Classification</span>
+                <span id="charClass">Bloodhound</span>
+            </div>
+            <button id="dossierBtn">Open Dossier</button>
+        </div>
+
+        <!-- ARCHIVES COLUMN -->
+        <div id="archives-col">
+            <div class="archives-header">
+                <span class="archives-title">Political Archives</span>
+                <span class="archives-count" id="archiveCount">06 Records</span>
+            </div>
+
+            <div class="archives-scroll" id="archivesScroll">
+
+                <div class="archive-entry">
+                    <a href="Armani-Family.html" class="archive-link" style="color:#ef4444;">
+                        <span class="archive-name">The Armani Family</span>
+                        <span class="archive-sub">Cosa Nostra // Sector 04</span>
+                    </a>
+                </div>
+
+                <div class="archive-entry">
+                    <a href="Lincoln_Family.html" class="archive-link" style="color:#eab308;">
+                        <span class="archive-name">The Lincoln Family</span>
+                        <span class="archive-sub">Industrial Aristocracy // Logistic Core</span>
+                    </a>
+                </div>
+
+                <div class="archive-entry">
+                    <a href="Asakiri-Gumi.html" class="archive-link" style="color:#a855f7;">
+                        <span class="archive-name">Asakiri-gumi</span>
+                        <span class="archive-sub">United Yakuza Clans // Hostile Expansion</span>
+                    </a>
+                </div>
+
+                <div class="archive-entry">
+                    <a href="Jade-Pilllar.html" class="archive-link" style="color:#10b981;">
+                        <span class="archive-name">Jade Pillar</span>
+                        <span class="archive-sub">Sovereign Merchant-Militia // Triple-Headed Succession</span>
+                    </a>
+                </div>
+
+                <div class="archive-entry">
+                    <a href="Bratva.html" class="archive-link" style="color:#38bdf8;">
+                        <span class="archive-name">Poltanov-Vasiliev Bratva</span>
+                        <span class="archive-sub">Industrial Diarchy // Dual-Core Bloodline Unification</span>
+                    </a>
+                </div>
+
+                <div class="archive-entry">
+                    <a href="The-Boys.html" class="archive-link" style="color:#fde68a;">
+                        <span class="archive-name">The Boys</span>
+                        <span class="archive-sub">Anti-Syndicate Militia // Decentralized Chaos</span>
+                    </a>
+                </div>
+
+                <!-- THE DOMINION -->
+                <div class="dominion-entry">
+                    <button class="dominion-btn" id="dominionBtn">
+                        <span class="dom-redacted">██████████████</span>
+                        <span class="dom-real">The Dominion</span>
+                        <span class="dom-sub">Clearance Required // Level Ω</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer id="main-footer">
+            <span class="footer-text">T1 Terminal</span>
+            <span class="footer-text" id="coordDisplay">Coord: 35.09 // -102.4</span>
+        </footer>
+
+    </div>
+
+    <!-- DOMINION MODAL -->
+    <div id="dominionModal">
+        <div class="modal-box">
+            <div class="modal-corner mc-tl"></div>
+            <div class="modal-corner mc-tr"></div>
+            <div class="modal-corner mc-bl"></div>
+            <div class="modal-corner mc-br"></div>
+
+            <div class="warn-step active" id="warn1">
+                <p class="warning-title">⚠ Restricted Access ⚠</p>
+                <p class="modal-heading">Unauthorized Entry<br>is a Federal Offense</p>
+                <p class="modal-body">This archive is sealed under Dominion Directive 0-BLACK. Accessing classified records without Level Ω clearance is punishable by indefinite detention. Your terminal ID has been logged.</p>
+                <button class="modal-btn modal-btn-confirm" onclick="nextWarn(1)">I Understand. Proceed.</button>
+                <button class="modal-btn modal-btn-abort" onclick="closeModal()">Abort</button>
+            </div>
+
+            <div class="warn-step" id="warn2">
+                <p class="warning-title">⚠ Final Advisory ⚠</p>
+                <p class="modal-heading">This Action Cannot<br>Be Undone</p>
+                <p class="modal-body">Continued access will trigger a passive surveillance flag on this node. The Dominion monitors all breach attempts. You have been warned once. There will not be a third chance to stop.</p>
+                <button class="modal-btn modal-btn-confirm" onclick="nextWarn(2)">I Accept the Risk.</button>
+                <button class="modal-btn modal-btn-abort" onclick="closeModal()">Abort</button>
+            </div>
+
+            <div class="warn-step" id="warn3">
+                <p class="warning-title">⚠ Last Chance ⚠</p>
+                <p class="modal-heading">Are You Absolutely<br>Sure?</p>
+                <p class="modal-body">Beyond this point, your actions are your own. The archive has no mercy protocol. If you are not cleared personnel — turn back now.</p>
+                <button class="modal-btn modal-btn-confirm" onclick="nextWarn(3)">Open the Archive.</button>
+                <button class="modal-btn modal-btn-abort" onclick="closeModal()">Abort</button>
+            </div>
+
+            <div class="warn-step" id="warnPin">
+                <p class="warning-title">// Clearance Verification</p>
+                <p class="modal-heading">Enter Access Code</p>
+                <div class="pin-dots">
+                    <div class="pin-dot" id="dot0"></div>
+                    <div class="pin-dot" id="dot1"></div>
+                    <div class="pin-dot" id="dot2"></div>
+                    <div class="pin-dot" id="dot3"></div>
+                </div>
+                <div class="pin-keypad">
+                    <button class="pin-key" onclick="pinPress('1')">1</button>
+                    <button class="pin-key" onclick="pinPress('2')">2</button>
+                    <button class="pin-key" onclick="pinPress('3')">3</button>
+                    <button class="pin-key" onclick="pinPress('4')">4</button>
+                    <button class="pin-key" onclick="pinPress('5')">5</button>
+                    <button class="pin-key" onclick="pinPress('6')">6</button>
+                    <button class="pin-key" onclick="pinPress('7')">7</button>
+                    <button class="pin-key" onclick="pinPress('8')">8</button>
+                    <button class="pin-key" onclick="pinPress('9')">9</button>
+                    <button class="pin-key wide" onclick="pinPress('0')">0</button>
+                    <button class="pin-key" onclick="pinBackspace()">⌫</button>
+                </div>
+                <p class="pin-error" id="pinError">// Access Denied</p>
+                <button class="modal-btn modal-btn-abort" style="margin-top:1rem;" onclick="closeModal()">Abort</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const characters = [
+            { name:"Bishop",  img:"images/signal-2026-04-27-18-38-35-957.png", desc:"???", class:"Bloodhound", link:"dossier.html" },
+            { name:"Chevron", img:"sanakan.webp", desc:"ACCESS DENIED", class:"CLASSIFIED", link:"dossier_sanakan.html" },
+            { name:"Sumire",  img:"cibo.webp", desc:"EMP engineer with a knack for disabling electronics instantly.", class:"Technician / Construct", link:"dossier_cibo.html" }
+        ];
+
+        let currentIndex = 0;
+
+        document.getElementById('charTotal').textContent = characters.length;
+
+        function updateCarousel(index) {
+            const char = characters[index];
+            document.getElementById('charIndexNum').textContent = String(index + 1).padStart(2,'0');
+            const tl = gsap.timeline();
+            tl.to(["#charImg","#charTag","#charNameDisplay","#charDesc"], {
+                opacity:0, x:-20, duration:0.3,
+                onComplete: () => {
+                    document.getElementById('charImg').src               = char.img;
+                    document.getElementById('charTag').innerText         = char.name;
+                    document.getElementById('charNameDisplay').innerText = char.name;
+                    document.getElementById('charDesc').innerText        = char.desc;
+                    document.getElementById('charClass').innerText       = char.class;
+                }
+            }).to(["#charImg","#charTag","#charNameDisplay","#charDesc"], { opacity:1, x:0, duration:0.5, ease:"power2.out" });
+        }
+
+        function nextChar() { currentIndex=(currentIndex+1)%characters.length; updateCarousel(currentIndex); }
+        function prevChar() { currentIndex=(currentIndex-1+characters.length)%characters.length; updateCarousel(currentIndex); }
+
+        document.getElementById('characterLink').addEventListener('click', ()=>{ window.location.href=characters[currentIndex].link; });
+        document.getElementById('dossierBtn').addEventListener('click', ()=>{ window.location.href=characters[currentIndex].link; });
+
+        document.getElementById('themeToggle').addEventListener('click', ()=>{
+            document.documentElement.classList.toggle('dark');
+            document.body.classList.toggle('light');
+        });
+
+        // Archive scroll fade
+        const scrollEl = document.getElementById('archivesScroll');
+        const archCol  = document.getElementById('archives-col');
+        function checkScroll() {
+            const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 8;
+            archCol.classList.toggle('at-bottom', atBottom);
+        }
+        scrollEl.addEventListener('scroll', checkScroll);
+
+        // Load animations
+        window.addEventListener('load', ()=>{
+            checkScroll();
+            gsap.from('#info-panel > *', { opacity:0, y:16, stagger:0.08, duration:0.7, delay:0.3, ease:'power2.out' });
+            gsap.from('#charImg',        { opacity:0, x:-30, duration:1.2, delay:0.1, ease:'power2.out' });
+            gsap.from('#charTag',        { opacity:0, x:20, duration:0.8, delay:0.5, ease:'power2.out' });
+            gsap.from('#archives-col > *', { opacity:0, x:20, stagger:0.06, duration:0.6, delay:0.4, ease:'power2.out' });
+        });
+
+        // Dominion modal
+        const CORRECT_PIN = '6967';
+        let pinEntry = '';
+
+        document.getElementById('dominionBtn').addEventListener('click', ()=>{
+            showWarn(1);
+            document.getElementById('dominionModal').classList.add('active');
+            gsap.from('.modal-box', { opacity:0, scale:0.96, duration:0.3, ease:'power2.out' });
+        });
+
+        function showWarn(n) {
+            document.querySelectorAll('.warn-step').forEach(el=>el.classList.remove('active'));
+            document.getElementById(n==='pin'?'warnPin':'warn'+n).classList.add('active');
+        }
+
+        function nextWarn(n) {
+            const next = n < 3 ? n+1 : 'pin';
+            if(next==='pin'){ pinEntry=''; updateDots(); document.getElementById('pinError').classList.remove('visible'); }
+            gsap.to('.modal-box',{ opacity:0, x:-8, duration:0.15,
+                onComplete:()=>{ showWarn(next); gsap.to('.modal-box',{opacity:1,x:0,duration:0.2}); }
+            });
+        }
+
+        function closeModal() {
+            gsap.to('.modal-box',{ opacity:0, scale:0.96, duration:0.2,
+                onComplete:()=>{
+                    document.getElementById('dominionModal').classList.remove('active');
+                    gsap.set('.modal-box',{opacity:1,scale:1});
+                    showWarn(1);
+                }
+            });
+        }
+
+        function updateDots() {
+            for(let i=0;i<4;i++) document.getElementById('dot'+i).classList.toggle('filled', i<pinEntry.length);
+        }
+
+        function pinPress(digit) {
+            if(pinEntry.length>=4) return;
+            pinEntry+=digit; updateDots();
+            if(pinEntry.length===4){
+                setTimeout(()=>{
+                    if(pinEntry===CORRECT_PIN){
+                        gsap.to('.modal-box',{opacity:0,scale:1.04,duration:0.3,ease:'power2.in',
+                            onComplete:()=>{ window.location.href='The-Dominion.html'; }
+                        });
+                    } else {
+                        document.getElementById('pinError').classList.add('visible');
+                        document.querySelector('.pin-dots').classList.add('shake');
+                        setTimeout(()=>{ document.querySelector('.pin-dots').classList.remove('shake'); pinEntry=''; updateDots(); },500);
+                    }
+                },200);
+            }
+        }
+
+        function pinBackspace() {
+            if(!pinEntry.length) return;
+            pinEntry=pinEntry.slice(0,-1); updateDots();
+            document.getElementById('pinError').classList.remove('visible');
+        }
+    </script>
+</body>
+</html>

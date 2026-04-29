@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive // Political - Armani Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['Share Tech Mono', 'monospace'] },
+                    colors: {
+                        blame: { void: '#020202', dust: '#d1d5db', iron: '#18181b', hazard: '#facc15', blood: '#991b1b' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #991b1b;
+        }
+
+        /* Blood Scanline Effect */
+        .scanline {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(153, 27, 27, 0.4);
+            box-shadow: 0 0 10px #991b1b;
+            z-index: 10;
+            top: -10px;
+        }
+
+        .blood-reveal {
+            clip-path: inset(0 100% 0 0);
+        }
+
+        .member-line {
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+    </style>
+</head>
+
+<body class="bg-blame-void text-zinc-400 font-mono overflow-hidden">
+
+    <div
+        class="fixed top-0 left-0 w-full h-16 z-[100] bg-zinc-950/50 backdrop-blur-md border-b border-white/5 flex items-center px-10">
+        <div class="flex items-center gap-8">
+            <a href="index.html"
+                class="text-[10px] tracking-[0.4em] text-zinc-500 hover:text-blame-blood transition-colors">[
+                BACK_TO_DIRECTORY ]</a>
+            <div class="h-4 w-[1px] bg-zinc-800"></div>
+            <span class="text-[10px] tracking-[0.4em] text-blame-blood animate-pulse">LIVE_INTELLIGENCE_FEED //
+                NODE_SICILY_04</span>
+        </div>
+    </div>
+
+    <main class="flex h-screen w-full pt-16">
+
+        <div
+            class="w-2/5 h-full relative border-r border-white/5 bg-[#030303] flex items-center justify-center p-12 overflow-hidden">
+            <div class="scanline" id="sidebar-scan"></div>
+
+            <div class="w-full space-y-6 relative z-20">
+                <div class="text-[10px] uppercase opacity-30 mb-10 tracking-[0.5em]">Organizational_Structure</div>
+
+                <div class="hierarchy-don space-y-2 border-l-2 border-blame-blood pl-6 py-6 bg-blame-blood/5">
+                    <span class="text-[10px] text-blame-blood font-bold tracking-widest uppercase opacity-0"
+                        id="don-label">The Bloodline (Don)</span>
+                    <h2 class="text-3xl text-white font-black uppercase tracking-tighter opacity-0" id="don-name">
+                        Claudius Armani</h2>
+                    <p class="text-[10px] text-zinc-500 italic opacity-0" id="don-quote">"The Architect of the Sicilian
+                        Node"</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 pl-10">
+                    <div class="member-container overflow-hidden">
+                        <div class="member-line h-[1px] bg-zinc-800 w-full mb-1"></div>
+                        <div class="text-sm py-1 flex justify-between items-center group cursor-crosshair">
+                            <span class="text-zinc-500 group-hover:text-white transition-colors">Domina Armani</span>
+                            <span
+                                class="text-[9px] text-blame-blood opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold">Consigliere</span>
+                        </div>
+                    </div>
+                    <div class="member-container overflow-hidden">
+                        <div class="member-line h-[1px] bg-zinc-800 w-full mb-1"></div>
+                        <div class="text-sm py-1 flex justify-between items-center group cursor-crosshair">
+                            <span class="text-zinc-500 group-hover:text-white transition-colors">Vittoria Armani</span>
+                            <span
+                                class="text-[9px] text-blame-blood opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold">Underboss</span>
+                        </div>
+                    </div>
+                    <div class="member-container overflow-hidden">
+                        <div class="member-line h-[1px] bg-zinc-800 w-full mb-1"></div>
+                        <div class="text-sm py-1 flex justify-between items-center group cursor-crosshair">
+                            <span class="text-zinc-500 group-hover:text-white transition-colors">Aurelia Armani</span>
+                            <span
+                                class="text-[9px] text-blame-blood opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold">Capo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 space-y-4 pl-6 opacity-0" id="asset-section">
+                    <span class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase">High-Level Assets</span>
+                    <div class="flex items-center gap-4 group">
+                        <div class="w-1.5 h-1.5 bg-blame-blood group-hover:scale-150 transition-transform"></div>
+                        <span class="text-sm uppercase tracking-wider group-hover:text-white">Santino Torrone <span
+                                class="text-[10px] opacity-40 ml-2">// Scav_Logistics</span></span>
+                    </div>
+                    <div class="flex items-center gap-4 group">
+                        <div class="w-1.5 h-1.5 bg-blame-blood group-hover:scale-150 transition-transform"></div>
+                        <span class="text-sm uppercase tracking-wider group-hover:text-white">Cesare Sørensson <span
+                                class="text-[10px] opacity-40 ml-2">// Sanitize_Protocol</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-3/5 h-full p-20 flex flex-col custom-scrollbar overflow-y-auto bg-blame-void relative">
+            <header class="mb-16 opacity-0" id="main-header">
+                <div class="flex items-center gap-4 mb-4">
+                    <span
+                        class="text-[10px] bg-red-950/20 px-2 py-0.5 border border-red-500/50 text-red-500 font-bold uppercase">Heritage
+                        Verified</span>
+                    <span
+                        class="text-[10px] bg-zinc-900 px-2 py-0.5 border border-zinc-800 uppercase">Tier_01_Syndicate</span>
+                </div>
+                <h1 class="text-7xl md:text-9xl font-black text-white uppercase tracking-tighter leading-[0.8]">
+                    Armani<br>Family</h1>
+                <p class="text-blame-blood text-[11px] tracking-[0.6em] mt-8 uppercase font-bold" id="typing-sub">
+                    Established Syndicate // Sicilian Origin</p>
+            </header>
+
+            <section class="space-y-16 max-w-2xl">
+                <div class="data-block opacity-0">
+                    <h3 class="text-[10px] text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">
+                        Summary</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400" id="summary-text">
+                        The Armani Family operates as a sovereign monoculture entity within the Megastructure. Rooted in
+                        the ancient traditions of the Sicilian Mafia, they have adapted "Cosa Nostra" to the high-tech,
+                        desolate reality of Sector 04.
+                    </p>
+                </div>
+
+                <div class="data-block opacity-0 bg-red-950/5 p-8 border-r-4 border-blame-blood text-right">
+                    <h3 class="text-[10px] text-blame-blood mb-4 tracking-[0.3em] uppercase italic">Diplomatic standing:
+                        Neutral</h3>
+                    <div class="flex items-center justify-end gap-6 mb-4">
+                        <div class="h-[1px] w-24 bg-zinc-800"></div>
+                        <div class="text-2xl font-bold text-white uppercase italic">Wild Card</div>
+                    </div>
+                    <p class="text-xs leading-relaxed opacity-60">
+                        Historical data indicates periodic collaboration. Known to accept "Sanitization Contracts" from
+                        The Dominion in exchange for sector autonomy.
+                    </p>
+                </div>
+
+                <div class="data-block opacity-0">
+                    <h3 class="text-[10px] text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">
+                        Intelligence Field Notes</h3>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div
+                            class="p-6 border border-zinc-900 bg-[#050505] hover:border-blame-blood transition-colors group">
+                            <span
+                                class="text-[9px] text-blame-blood block mb-3 font-bold tracking-widest uppercase">Asset:
+                                Torrone</span>
+                            <p class="text-[11px] leading-tight text-zinc-500 group-hover:text-zinc-300">Overseeing the
+                                logistics of the lower strata. Santino ensures all "taxation" on independent scavengers
+                                is enforced.</p>
+                        </div>
+                        <div
+                            class="p-6 border border-zinc-900 bg-[#050505] hover:border-blame-blood transition-colors group">
+                            <span
+                                class="text-[9px] text-blame-blood block mb-3 font-bold tracking-widest uppercase">Asset:
+                                Sørensson</span>
+                            <p class="text-[11px] leading-tight text-zinc-500 group-hover:text-zinc-300">Former
+                                high-grade assassin. Reliability: 88%. Current role: High-priority target elimination.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="mt-24 pt-10 border-t border-zinc-900 opacity-20 flex justify-between">
+                <span class="text-[8px] tracking-[0.4em] uppercase">Encrypted by Armani_Secure_Layer_v4</span>
+                <span class="text-[8px] tracking-[0.4em] uppercase">Node: Sicily-04</span>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        gsap.registerPlugin(TextPlugin);
+
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            // 1. Sidebar Scanline looping
+            gsap.to("#sidebar-scan", {
+                top: "100%",
+                duration: 4,
+                repeat: -1,
+                ease: "none"
+            });
+
+            // 2. The "Don" Reveal
+            tl.to("#don-label", { opacity: 1, duration: 0.5 })
+                .to("#don-name", { opacity: 1, duration: 0.5 }, "-=0.3")
+                .to("#don-quote", { opacity: 0.5, duration: 0.5 }, "-=0.3")
+
+                // 3. Member lines scaling out
+                .to(".member-line", { scaleX: 1, stagger: 0.2, duration: 0.8, ease: "power2.inOut" })
+                .to("#asset-section", { opacity: 1, y: -10, duration: 0.8 }, "-=0.5")
+
+                // 4. Header & Typing Reveal
+                .to("#main-header", { opacity: 1, duration: 1 }, "-=1")
+                .from("#typing-sub", { text: "", duration: 1.5, ease: "none" })
+
+                // 5. Data Blocks
+                .to(".data-block", {
+                    opacity: 1,
+                    y: 0,
+                    stagger: 0.3,
+                    duration: 1,
+                    ease: "power4.out"
+                });
+        });
+    </script>
+</body>
+
+</html>

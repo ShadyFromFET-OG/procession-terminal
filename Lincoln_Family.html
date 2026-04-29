@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive // Political - Lincoln Family</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['Share Tech Mono', 'monospace'] },
+                    colors: {
+                        blame: { void: '#020202', dust: '#d1d5db', iron: '#18181b', hazard: '#facc15', loyalist: '#eab308' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #eab308;
+        }
+
+        .crown-gradient {
+            background: linear-gradient(180deg, rgba(234, 179, 8, 0.05) 0%, transparent 100%);
+        }
+
+        /* Entrance states */
+        .reveal-sidebar {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .loyalty-fill {
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+    </style>
+</head>
+
+<body class="bg-blame-void text-zinc-400 font-mono overflow-hidden">
+
+    <div class="fixed top-6 left-10 z-50 flex gap-8 items-center">
+        <a href="index.html" class="text-[10px] tracking-[0.4em] hover:text-blame-loyalist transition-colors">[
+            BACK_TO_MENU ]</a>
+        <div class="h-[1px] w-20 bg-zinc-800"></div>
+        <span class="text-[10px] tracking-[0.4em] text-blame-loyalist opacity-70 italic">FILE: THE_QUEEN_PROTOCOL</span>
+    </div>
+
+    <main class="flex h-screen w-full">
+
+        <div
+            class="w-2/5 h-full relative border-r border-white/5 bg-[#030303] flex items-center justify-center p-12 crown-gradient">
+            <div class="w-full space-y-6 reveal-sidebar">
+                <div class="text-[10px] uppercase opacity-30 mb-10 tracking-[0.5em]">Executive_Structure</div>
+
+                <div class="hierarchy-item space-y-2 border-l-2 border-blame-loyalist pl-6 py-4 bg-blame-loyalist/5">
+                    <span class="text-[10px] text-blame-loyalist font-bold tracking-widest uppercase">The Sovereign
+                        (Successor)</span>
+                    <h2 class="text-xl text-white font-black uppercase">Constance X. Lincoln</h2>
+                    <p class="text-[10px] text-zinc-500 italic">"Long Live the Queen"</p>
+                </div>
+
+                <div class="hierarchy-grid grid grid-cols-1 gap-3 pl-10 opacity-80">
+                    <div class="hierarchy-grid-item flex justify-between border-b border-zinc-900 pb-1">
+                        <span class="text-sm text-zinc-200">Wolfgang Min</span>
+                        <span class="text-[9px] text-blame-loyalist uppercase">Vice</span>
+                    </div>
+                    <div class="hierarchy-grid-item flex justify-between border-b border-zinc-900 pb-1">
+                        <span class="text-sm text-zinc-200">Lawrence Holst</span>
+                        <span class="text-[9px] text-zinc-500 uppercase">Treasurer</span>
+                    </div>
+                    <div class="hierarchy-grid-item flex justify-between border-b border-zinc-900 pb-1">
+                        <span class="text-sm text-zinc-200">Laurent Holst</span>
+                        <span class="text-[9px] text-zinc-500 uppercase">Admin</span>
+                    </div>
+                </div>
+
+                <div class="mt-12 space-y-4 pl-6 reveal-assets opacity-0">
+                    <span class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase">Specialized
+                        Assets</span>
+                    <div class="flex items-center gap-4 group">
+                        <div class="w-1.5 h-1.5 bg-zinc-700 group-hover:bg-blame-loyalist"></div>
+                        <span class="text-sm uppercase tracking-wider group-hover:text-white">Bourbon Hoyt <span
+                                class="text-[10px] opacity-40 ml-2">// Narcotics</span></span>
+                    </div>
+                    <div class="flex items-center gap-4 group">
+                        <div class="w-1.5 h-1.5 bg-zinc-700 group-hover:bg-blame-loyalist"></div>
+                        <span class="text-sm uppercase tracking-wider group-hover:text-white">Vince Santiago <span
+                                class="text-[10px] opacity-40 ml-2">// Recruitment</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-3/5 h-full p-20 flex flex-col custom-scrollbar overflow-y-auto bg-blame-void">
+
+            <header class="mb-16 reveal-item">
+                <div class="flex items-center gap-4 mb-2">
+                    <span class="text-xs bg-zinc-900 px-2 py-0.5 border border-zinc-800 uppercase">CLASS: English
+                        Mob</span>
+                    <span
+                        class="text-xs bg-green-950/20 px-2 py-0.5 border border-green-800 uppercase text-green-500">Crown
+                        Allies</span>
+                </div>
+                <h1 id="main-title" class="text-7xl font-black text-white uppercase tracking-tighter">Lincoln Family
+                </h1>
+                <p class="text-blame-loyalist text-xs tracking-[0.6em] mt-4 uppercase">Loyalty Protocol Established //
+                    Succession Complete</p>
+            </header>
+
+            <section class="space-y-12 max-w-2xl">
+
+                <div class="data-block reveal-item">
+                    <h3 class="text-xs text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">Status
+                        Update</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400">
+                        Following the assassination of the previous Patriarch, leadership has successfully transitioned
+                        to <span class="text-white">Constance X. Lincoln</span>. Despite the internal shift, the family
+                        remains the primary Multicultural powerhouse in the sector, maintaining a diverse network of
+                        enforcers and assets.
+                    </p>
+                </div>
+
+                <div class="data-block reveal-item border border-zinc-800 p-8 relative">
+                    <div
+                        class="absolute -top-2 left-4 bg-blame-void px-2 text-[10px] text-blame-loyalist font-bold uppercase tracking-widest">
+                        Alignment Data</div>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-xs text-white mb-2 uppercase tracking-tighter">The Crown</h4>
+                            <div class="h-1 w-full bg-zinc-800 mb-2">
+                                <div class="h-full bg-blame-loyalist w-full loyalty-fill" data-level="100%"></div>
+                            </div>
+                            <p class="text-[10px] opacity-50 uppercase">Extreme Loyalty // Asset Status</p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs text-white mb-2 uppercase tracking-tighter">The Dominion</h4>
+                            <div class="h-1 w-full bg-zinc-800 mb-2">
+                                <div class="h-full bg-red-600 w-full loyalty-fill" data-level="20%"></div>
+                            </div>
+                            <p class="text-[10px] opacity-50 uppercase">Hostile // Non-Cooperative</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-block reveal-item">
+                    <h3 class="text-xs text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">
+                        Intelligence Field Notes</h3>
+                    <div class="space-y-4">
+                        <div
+                            class="p-4 bg-white/5 border-l-2 border-blame-loyalist hover:bg-blame-loyalist/5 transition-colors duration-300">
+                            <span class="text-[10px] text-white block mb-1 font-bold uppercase">Narcotics
+                                Distribution</span>
+                            <p class="text-[11px] opacity-70">Bourbon Hoyt maintains 90% market share of synthetic
+                                enhancements in Sector 04. Operations remain uninterrupted by the succession.</p>
+                        </div>
+                        <div
+                            class="p-4 bg-white/5 border-l-2 border-blame-loyalist hover:bg-blame-loyalist/5 transition-colors duration-300">
+                            <span class="text-[10px] text-white block mb-1 font-bold uppercase">Treasury / Audit</span>
+                            <p class="text-[11px] opacity-70">The Holst brothers have stabilized the family's silicon
+                                holdings, ensuring "The Queen" has full financial leverage over rival syndicates.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <footer
+                class="mt-20 pt-10 border-t border-zinc-900 flex justify-between items-center opacity-30 reveal-item">
+                <span class="text-[8px] tracking-widest uppercase">Succession_Registry_Verified</span>
+                <span class="text-[8px] tracking-widest uppercase">Loyalty_Protocol: ON</span>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            // 1. Orderly "Unfolding" of the sidebar
+            tl.to(".reveal-sidebar", { opacity: 1, x: 0, duration: 1, ease: "power3.out" })
+                .from(".hierarchy-grid-item", { opacity: 0, y: 10, stagger: 0.2, duration: 0.5 }, "-=0.5")
+                .to(".reveal-assets", { opacity: 1, y: 0, duration: 0.5 }, "-=0.2")
+
+                // 2. Cascading Dossier reveal
+                .to(".reveal-item", { opacity: 1, y: 0, stagger: 0.25, duration: 0.8, ease: "power2.out" }, "-=0.8");
+
+            // 3. Rolling Shimmer Shine on Main Title
+            gsap.fromTo("#main-title",
+                { backgroundImage: "linear-gradient(90deg, #fff 0%, #eab308 50%, #fff 100%)", backgroundSize: "200% auto", webkitBackgroundClip: "text", webkitTextFillColor: "transparent" },
+                { backgroundPosition: "200% center", duration: 3, repeat: -1, ease: "none" }
+            );
+
+            // 4. Alignement Meter Fill Animation
+            gsap.to(".loyalty-fill", {
+                scaleX: function () { return this.targets()[0].getAttribute('data-level') === '100%' ? 1 : 0.2; },
+                duration: 1.5,
+                ease: "power4.out",
+                delay: 1.5 // Fire after the data-block reveals
+            });
+        });
+    </script>
+</body>
+
+</html>

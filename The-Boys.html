@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive // Threat - The Boys</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['Share Tech Mono', 'monospace'] },
+                    colors: {
+                        blame: { void: '#020202', dust: '#d1d5db', iron: '#18181b', hazard: '#facc15' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #facc15; }
+        
+        /* Static Noise Background */
+        .static-bg {
+            background-image: url('https://media.giphy.com/media/oEI9uWUicGLeE/giphy.gif');
+            background-size: cover;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        /* Glitch Animation for the "No Rules" vibe */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        .glitch-hover:hover { animation: glitch 0.15s infinite; color: #facc15; }
+        
+        .spray-paint { text-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
+    </style>
+</head>
+<body class="bg-blame-void text-zinc-400 font-mono overflow-hidden">
+    <div class="fixed inset-0 static-bg z-0"></div>
+
+    <div class="fixed top-0 left-0 w-full h-16 z-[100] bg-zinc-950/80 backdrop-blur-sm border-b border-zinc-800 flex items-center px-10">
+        <div class="flex items-center gap-8">
+            <a href="index.html" class="text-[10px] tracking-[0.4em] text-zinc-500 hover:text-blame-hazard transition-colors">[ KILL_SESSION ]</a>
+            <div class="h-4 w-[1px] bg-zinc-800"></div>
+            <span class="text-[10px] tracking-[0.4em] text-red-600 font-black animate-pulse uppercase">Warning: Unstructured_Data_Corrupting_Archive</span>
+        </div>
+    </div>
+
+    <main class="flex h-screen w-full pt-16 relative z-10">
+        
+        <div class="w-2/5 h-full relative border-r border-zinc-800 bg-[#050505] flex items-center justify-center p-12">
+            <div id="side-content" class="w-full space-y-12 opacity-0">
+                <div class="text-[10px] uppercase text-red-500 opacity-50 tracking-[0.5em] line-through">Hierarchy_Not_Found</div>
+                
+                <div class="space-y-2 border-2 border-dashed border-blame-hazard p-6 bg-blame-hazard/5 rotate-[-1deg]">
+                    <span class="text-[10px] text-blame-hazard font-bold tracking-widest uppercase italic">"The Big Man"</span>
+                    <h2 class="text-4xl text-white font-black uppercase spray-paint">Clancy Dallas</h2>
+                    <p class="text-[10px] text-zinc-500 italic mt-2">No rules. No masters. Just us.</p>
+                </div>
+
+                <div class="space-y-6 pt-4">
+                    <p class="text-[10px] text-zinc-600 uppercase tracking-widest">Active Members // No Rank</p>
+                    <div class="flex flex-col gap-4">
+                        <div class="text-xl text-zinc-300 font-bold glitch-hover cursor-default w-fit">? UNKNOWN_ENTITY</div>
+                        <div class="text-xl text-zinc-300 font-bold glitch-hover cursor-default w-fit">? UNKNOWN_ENTITY</div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <div class="inline-block bg-red-600 text-white text-[10px] px-2 py-1 font-black uppercase tracking-tighter">
+                        High Risk: Unpredictable Behavior
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-3/5 h-full p-20 flex flex-col custom-scrollbar overflow-y-auto bg-blame-void">
+            
+            <header class="mb-16 opacity-0" id="main-header">
+                <div class="flex items-center gap-4 mb-4">
+                    <span class="text-[10px] bg-zinc-800 px-2 py-0.5 text-zinc-400">CLASS: GREASER GANG</span>
+                    <span class="text-[10px] bg-blame-hazard text-black px-2 py-0.5 font-bold uppercase">Multicultural</span>
+                </div>
+                <h1 class="text-7xl md:text-9xl font-black text-white uppercase tracking-tighter leading-[0.75]">The<br>Boys</h1>
+                <p class="text-blame-hazard text-xs tracking-[0.4em] mt-8 uppercase font-bold">
+                    Anti-Syndicate Militia // Decentralized Chaos
+                </p>
+            </header>
+
+            <section class="space-y-16 max-w-2xl">
+                
+                <div class="data-block opacity-0">
+                    <h3 class="text-[10px] text-zinc-600 border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase italic">File Note: Motivation</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400">
+                        The Boys are a volatile youth movement united by a singular ideology: <span class="text-white">absolute hatred for "Old World" structure.</span> They view the Syndicate families (Bratva, Armani, Lincoln, etc.) as "boomer" relics that suffocate the Megastructure with unnecessary laws and taxes.
+                    </p>
+                </div>
+
+                <div class="data-block opacity-0 border-2 border-red-600/20 p-8 bg-red-950/5 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-red-600 opacity-50"></div>
+                    
+                    <h3 class="text-[10px] text-red-500 mb-6 tracking-[0.3em] uppercase font-black">Diplomatic Standing: Pure Hostility</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center border-b border-red-900/30 pb-2">
+                            <span class="text-xs uppercase text-zinc-500 italic">Established Families</span>
+                            <span class="text-xs text-red-600 font-bold uppercase tracking-widest">DISGUST</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-red-900/30 pb-2">
+                            <span class="text-xs uppercase text-zinc-500 italic">The Dominion</span>
+                            <span class="text-xs text-red-600 font-black uppercase tracking-widest">WAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-block opacity-0">
+                    <h3 class="text-[10px] text-zinc-600 border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase italic">Intelligence Observation</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400 italic border-l-2 border-blame-hazard pl-6">
+                        "They don't want territory. They don't want silicon. They just want to watch the 'Order' burn down. Clancy Dallas provides the muscle, but the gang provides the match."
+                    </p>
+                </div>
+
+            </section>
+
+            <footer class="mt-24 pt-10 border-t border-zinc-900 opacity-20 flex justify-between items-center">
+                <span class="text-[8px] tracking-[0.4em] uppercase text-red-600">SYSTEM_ERROR: CANNOT_ENCRYPT_CHAOS</span>
+                <span class="text-[8px] tracking-[0.4em] uppercase">User: Admin_Corrupt</span>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            // 1. Static Jitter Reveal
+            tl.to("#side-content", { opacity: 1, duration: 0.1 })
+              .from("#side-content", { x: -10, duration: 0.5, ease: "rough" })
+              .to("#main-header", { opacity: 1, duration: 0.1 }, "-=0.2")
+              .from("#main-header h1", { skewX: 20, opacity: 0, duration: 0.4, ease: "power4.out" })
+
+            // 2. Data Blocks popping in (not smooth, sharp)
+              .to(".data-block", { 
+                  opacity: 1, 
+                  stagger: 0.15, 
+                  duration: 0.1, 
+                  onStart: () => {
+                      // Add a little screen shake effect
+                      gsap.to("main", { x: 2, duration: 0.05, repeat: 5, yoyo: true });
+                  }
+              });
+
+            // 3. Constant subtle flicker for the hazard yellow
+            gsap.to(".text-blame-hazard", { opacity: 0.8, duration: 0.05, repeat: -1, yoyo: true });
+        });
+    </script>
+</body>
+</html>

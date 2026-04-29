@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive // Political - Asakiri-gumi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['Share Tech Mono', 'monospace'] },
+                    colors: {
+                        blame: { void: '#020202', dust: '#d1d5db', iron: '#18181b', hazard: '#facc15', neon: '#8b5cf6' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #8b5cf6;
+        }
+
+        .threat-bg {
+            background: repeating-linear-gradient(45deg, rgba(139, 92, 246, 0.03), rgba(139, 92, 246, 0.03) 10px, transparent 10px, transparent 20px);
+        }
+
+        .glitch-reveal {
+            opacity: 0;
+        }
+
+        /* Scanline Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 200;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="bg-blame-void text-zinc-400 font-mono md:overflow-hidden">
+
+    <div
+        class="fixed top-0 left-0 w-full h-16 z-[100] bg-red-950/20 backdrop-blur-md border-b border-red-600/30 flex items-center px-6">
+        <div class="flex items-center w-full">
+            <a href="index.html"
+                class="text-[10px] font-bold tracking-[0.3em] text-white bg-white/5 px-4 py-2 border border-white/10 hover:bg-blame-neon hover:border-blame-neon transition-all shrink-0">
+                [ RETURN_TO_DIRECTORY ]
+            </a>
+            <div class="mx-8 h-[1px] w-24 bg-zinc-800 hidden md:block"></div>
+            <div class="overflow-hidden flex-grow">
+                <div id="warning-strip"
+                    class="whitespace-nowrap text-[10px] text-red-500 font-black tracking-[0.8em] opacity-70">
+                    THREAT_LEVEL: EXTREME // UNAUTHORIZED ACCESS // KIRISHIMA_COUP_SUCCESSFUL //
+                    DATA_ENCRYPTION_BYPASSED //
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex flex-col md:flex-row min-h-screen md:h-screen w-full pt-16">
+
+        <div
+            class="w-full md:w-2/5 h-auto md:h-full relative border-b md:border-b-0 md:border-r border-white/5 bg-[#030303] flex items-start md:items-center justify-center p-8 md:p-12 threat-bg">
+            <div id="sidebar-content" class="w-full space-y-6 max-w-sm opacity-0">
+                <div class="text-[10px] uppercase opacity-30 mb-4 tracking-[0.5em]">United_Clan_Structure</div>
+
+                <div class="hierarchy-item space-y-2 border-l-2 border-blame-neon pl-6 py-5 bg-blame-neon/5">
+                    <span class="text-[10px] text-blame-neon font-bold tracking-widest uppercase">Kumicho (Father of the
+                        Clan)</span>
+                    <h2 class="text-2xl text-white font-black uppercase tracking-tight">Asa 'Everest' Kirishima</h2>
+                    <p class="text-[10px] text-zinc-500 italic">"The Peak of the Unbroken Chain"</p>
+                </div>
+
+                <div class="space-y-4 pl-6 pt-4">
+                    <div class="hierarchy-item flex items-center justify-between border-b border-zinc-900 pb-2">
+                        <span class="text-xs text-zinc-300">Rindou Sumire</span>
+                        <span class="text-[9px] text-zinc-600 uppercase italic">Wakagashira</span>
+                    </div>
+                    <div class="hierarchy-item flex items-center justify-between border-b border-zinc-900 pb-2">
+                        <span class="text-xs text-zinc-300">Lark Akasa</span>
+                        <span class="text-[9px] text-zinc-600 uppercase italic">Saiko-komon</span>
+                    </div>
+                </div>
+
+                <div class="hierarchy-item mt-8 pt-6 border-t border-zinc-900">
+                    <span class="text-[8px] text-zinc-600 uppercase mb-4 block tracking-widest">Active Units</span>
+                    <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-[10px] uppercase">
+                        <div class="text-zinc-500">• Atlas Yutani</div>
+                        <div class="text-zinc-500">• Titane Ibaraki</div>
+                        <div class="text-zinc-500">• Yokohama Huxley</div>
+                        <div class="text-blame-neon">• Kisaragi Family</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="w-full md:w-3/5 h-auto md:h-full p-8 md:p-20 flex flex-col overflow-y-auto custom-scrollbar bg-blame-void">
+
+            <header class="mb-16 glitch-reveal">
+                <div class="flex items-center gap-4 mb-4">
+                    <span
+                        class="text-[10px] bg-red-900/20 px-2 py-0.5 border border-red-500/50 text-red-500 font-bold uppercase">Hostile
+                        Entity</span>
+                    <span
+                        class="text-[10px] bg-zinc-900 px-2 py-0.5 border border-zinc-800 uppercase">Monoculture</span>
+                </div>
+                <h1 id="main-title"
+                    class="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter leading-[0.85]">
+                    Asakiri<br class="hidden md:block">-gumi</h1>
+                <p class="text-blame-neon text-[11px] tracking-[0.5em] mt-6 uppercase font-bold">Japanese Syndicate //
+                    Clan Unification Via Coup</p>
+            </header>
+
+            <section class="space-y-16 max-w-2xl">
+                <div class="data-block glitch-reveal">
+                    <h3 class="text-[10px] text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">
+                        Historical Context</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400">
+                        The Asakiri-gumi was born from fire. <span class="text-white">Asa 'Everest' Kirishima</span>
+                        orchestrated a ruthless coup, eliminating the former boss and forcing the scattered Japanese
+                        clans into a single, unbreakable fist.
+                    </p>
+                </div>
+
+                <div class="data-block glitch-reveal bg-red-950/10 border border-red-900/30 p-8">
+                    <h3
+                        class="text-[10px] text-red-500 mb-6 tracking-[0.3em] uppercase italic underline underline-offset-8">
+                        Diplomatic Standing</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="p-4 border border-red-900/50 bg-red-900/5">
+                            <span class="text-[9px] block opacity-50 uppercase mb-1">The Crown</span>
+                            <span class="text-xs text-red-600 font-black tracking-widest uppercase">HOSTILE</span>
+                        </div>
+                        <div class="p-4 border border-red-900/50 bg-red-900/5">
+                            <span class="text-[9px] block opacity-50 uppercase mb-1">The Dominion</span>
+                            <span class="text-xs text-red-600 font-black tracking-widest uppercase">HOSTILE</span>
+                        </div>
+                        <div class="p-4 border border-blame-neon bg-blame-neon/5">
+                            <span class="text-[9px] block opacity-50 uppercase text-blame-neon mb-1">Jade Pillar</span>
+                            <span class="text-xs text-blame-neon font-black tracking-widest uppercase">PARTNER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-block glitch-reveal">
+                    <h3 class="text-[10px] text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">
+                        Tactical Intelligence</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400 italic border-l-4 border-blame-neon pl-6">
+                        "The Gumi does not negotiate. They have secured the industrial sectors of the mid-strata. Any
+                        encroachment is met with immediate force."
+                    </p>
+                </div>
+            </section>
+
+            <footer class="mt-24 pt-10 border-t border-zinc-900 opacity-20 glitch-reveal">
+                <span class="text-[8px] tracking-[0.4em] uppercase">File_ID: Asakiri_Gumi_8829 //
+                    End_Transmission</span>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            // 1. Warning Strip Scroll
+            gsap.to("#warning-strip", { xPercent: -50, duration: 25, repeat: -1, ease: "none" });
+
+            // 2. Entrance Sequence
+            tl.to("#sidebar-content", { opacity: 1, duration: 0.1 })
+                .from(".hierarchy-item", { x: -30, opacity: 0, stagger: 0.08, ease: "power4.out", duration: 0.8 })
+                .to(".glitch-reveal", {
+                    opacity: 1,
+                    stagger: 0.12,
+                    duration: 0.4,
+                    onStart: () => {
+                        gsap.fromTo("#main-title", { opacity: 0 }, { opacity: 1, duration: 0.05, repeat: 8 });
+                    }
+                });
+
+            // 3. Scanline flickering
+            gsap.to(".threat-bg", { opacity: 0.7, duration: 0.05, repeat: -1, yoyo: true, ease: "steps(1)" });
+        });
+    </script>
+</body>
+
+</html>

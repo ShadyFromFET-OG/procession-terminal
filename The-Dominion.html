@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOMINION_OS // CLASSIFIED</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['Share Tech Mono', 'monospace'], orb: ['Orbitron', 'sans-serif'] },
+                    colors: { dom: { gold: '#eab308', blood: '#991b1b', void: '#010101', flux: '#22d3ee', panel: '#050505' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #010101;
+            font-family: 'Share Tech Mono', monospace;
+            color: #52525b;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(234,179,8,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(234,179,8,0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* scrollbars */
+        .cscroll::-webkit-scrollbar { width: 3px; }
+        .cscroll::-webkit-scrollbar-thumb { background: #eab308; }
+
+        /* brackets */
+        .db { position: relative; border: 1px solid rgba(153,27,27,0.3); }
+        .db::before { content:''; position:absolute; top:-1px; left:-1px; width:10px; height:10px; border-top:2px solid #991b1b; border-left:2px solid #991b1b; }
+        .db::after  { content:''; position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-bottom:2px solid #991b1b; border-right:2px solid #991b1b; }
+
+        .gb { position: relative; border: 1px solid rgba(234,179,8,0.2); }
+        .gb::before { content:''; position:absolute; top:-1px; left:-1px; width:10px; height:10px; border-top:2px solid #eab308; border-left:2px solid #eab308; }
+        .gb::after  { content:''; position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-bottom:2px solid #eab308; border-right:2px solid #eab308; }
+
+        /* scanline */
+        .scanline { background: linear-gradient(to bottom, transparent, rgba(234,179,8,0.03), transparent); height:100px; width:100%; position:fixed; top:0; left:0; animation: scan 6s linear infinite; pointer-events:none; z-index:9999; }
+        @keyframes scan { 0%{top:-100px} 100%{top:100%} }
+
+        /* vignette */
+        .vignette { position:fixed; inset:0; pointer-events:none; z-index:100; background:radial-gradient(ellipse at center, transparent 60%, rgba(153,27,27,0.2) 100%); }
+
+        /* noise */
+        #noise-layer { position:fixed; inset:0; z-index:200; pointer-events:none; background:url('images/static.gif') center/cover; opacity:0; }
+
+        /* eyes flash */
+        #eyes-flash { position:fixed; inset:0; z-index:300; background:rgba(153,27,27,0.15); pointer-events:none; opacity:0; }
+
+        /* overlays */
+        .overlay { position:fixed; inset:0; z-index:500; display:flex; align-items:center; justify-content:center; flex-direction:column; background:rgba(1,1,1,0.97); }
+        .overlay.off { display:none !important; }
+
+        /* agent box */
+        .agent-box { border:1px solid rgba(239,68,68,0.4); background:rgba(5,5,5,0.98); padding:2.5rem; max-width:500px; width:90%; position:relative; }
+        .agent-box::before { content:''; position:absolute; top:-1px; left:-1px; width:14px; height:14px; border-top:2px solid #ef4444; border-left:2px solid #ef4444; }
+        .agent-box::after  { content:''; position:absolute; bottom:-1px; right:-1px; width:14px; height:14px; border-bottom:2px solid #ef4444; border-right:2px solid #ef4444; }
+
+        /* bio ring */
+        .bio-ring { width:160px; height:160px; border-radius:50%; border:2px solid rgba(234,179,8,0.3); position:relative; cursor:pointer; transition:all 0.3s; display:flex; align-items:center; justify-content:center; }
+        .bio-ring::before { content:''; position:absolute; inset:8px; border-radius:50%; border:1px dashed rgba(234,179,8,0.2); animation:spin 4s linear infinite; }
+        .bio-ring::after  { content:''; position:absolute; inset:20px; border-radius:50%; border:1px solid rgba(34,211,238,0.15); animation:spin 2s linear infinite reverse; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .bio-ring:hover { border-color:rgba(234,179,8,0.8); box-shadow:0 0 30px rgba(234,179,8,0.2); }
+        .bio-ring.scanning { border-color:#22d3ee; box-shadow:0 0 40px rgba(34,211,238,0.4); }
+        .bio-ring.success  { border-color:#22d3ee; box-shadow:0 0 60px rgba(34,211,238,0.6); }
+        .bio-scan-line { position:absolute; top:50%; left:12px; right:12px; height:1px; background:linear-gradient(to right,transparent,#22d3ee,transparent); opacity:0; }
+
+        /* seq buttons */
+        .seq-btn { width:64px; height:64px; border:1px solid rgba(234,179,8,0.3); background:rgba(234,179,8,0.05); color:#eab308; font-family:'Share Tech Mono',monospace; font-size:1.2rem; cursor:pointer; transition:all 0.15s; }
+        .seq-btn:hover   { border-color:#eab308; box-shadow:0 0 12px rgba(234,179,8,0.3); }
+        .seq-btn.hl      { border-color:#eab308; background:rgba(234,179,8,0.2); box-shadow:0 0 20px rgba(234,179,8,0.5); color:#fff; }
+        .seq-btn.correct { border-color:#22d3ee; background:rgba(34,211,238,0.15); color:#22d3ee; }
+        .seq-btn.wrong   { border-color:#ef4444; background:rgba(239,68,68,0.15); color:#ef4444; }
+
+        /* timer */
+        .tbar { width:100%; height:3px; background:rgba(255,255,255,0.05); }
+        .tfill { height:100%; background:linear-gradient(to right,#22d3ee,#eab308); transition:width 0.1s linear; width:100%; }
+        .tfill.danger { background:linear-gradient(to right,#ef4444,#991b1b); }
+
+        /* layout */
+        #main-terminal { display:flex; flex-direction:column; flex:1; overflow:hidden; opacity:1; }
+
+        #main-body { display:flex; flex:1; overflow:hidden; }
+
+        aside#sidebar {
+            width: 400px;
+            min-width: 400px;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.8);
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        section#content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2.5rem;
+        }
+
+        /* minister nodes */
+        .mnode { cursor: crosshair; transition: background 0.3s; padding: 1.25rem; }
+        .mnode:hover { background: rgba(255,255,255,0.02); }
+        .mnode .dtext { max-height: 0; overflow: hidden; transition: max-height 0.5s ease, opacity 0.4s ease; opacity: 0; font-size: 10px; line-height: 1.7; margin-top: 0.75rem; }
+        .mnode.open .dtext { max-height: 400px; opacity: 0.7; }
+
+        /* redacted */
+        .rx { background: #1a1a1a; color: transparent; border-radius: 2px; cursor: help; transition: all 0.3s; }
+        .rx:hover { background: transparent; color: rgba(239,68,68,0.6); }
+
+        /* hover effects */
+        .ozy-name { position:relative; display:inline-block; }
+        .ozy-name::before,.ozy-name::after { content:attr(data-text); position:absolute; top:0; left:0; width:100%; opacity:0; font-weight:900; text-transform:uppercase; pointer-events:none; }
+        .ozy-name::before { color:#eab308; clip-path:polygon(0 20%,100% 20%,100% 45%,0 45%); transform:translateX(-3px); }
+        .ozy-name::after  { color:#22d3ee; clip-path:polygon(0 55%,100% 55%,100% 80%,0 80%); transform:translateX(3px); }
+        .ozy-name:hover { color:rgba(255,255,255,0.05); text-shadow:0 0 20px rgba(234,179,8,0.8); }
+        .ozy-name:hover::before,.ozy-name:hover::after { opacity:1; animation:ozyg 0.12s infinite; }
+        @keyframes ozyg { 0%{transform:translateX(-3px) skewX(-1deg)} 50%{transform:translateX(3px) skewX(1deg)} 100%{transform:translateX(-1px)} }
+
+        .kinjel-name { display:inline-block; position:relative; transition:color 0.3s, letter-spacing 0.3s; }
+        .kinjel-name::after { content:''; position:absolute; left:0; bottom:-2px; width:0; height:2px; background:linear-gradient(to right,#991b1b,#ef4444); transition:width 0.4s; box-shadow:0 0 8px #991b1b; }
+        .kinjel-name:hover { color:#ef4444; letter-spacing:0.12em; }
+        .kinjel-name:hover::after { width:100%; }
+
+        .qasim-name { display:inline-block; position:relative; transition:color 0.2s; }
+        .qasim-name:hover { color:transparent; }
+        .qasim-name:hover::after { content:'[IDENTITY REDACTED]'; position:absolute; left:0; top:0; color:rgba(255,255,255,0.2); font-size:0.65em; white-space:nowrap; }
+
+        .klein-name { display:inline-block; transition:color 0.3s, text-shadow 0.3s; }
+        .klein-name:hover { color:#4ade80; text-shadow:0 0 8px #4ade80, 0 0 20px rgba(74,222,128,0.4); animation:kleinc 0.6s ease infinite alternate; }
+        @keyframes kleinc { from{text-shadow:0 0 8px #4ade80} to{text-shadow:0 0 15px #22d3ee, 2px 0 #991b1b} }
+
+        .cadellac-name { display:inline-block; position:relative; transition:color 0.3s; }
+        .cadellac-name:hover { color:#a855f7; text-shadow:0 0 12px rgba(168,85,247,0.6); }
+        .cadellac-name::before { content:'👁'; position:absolute; right:-22px; top:50%; transform:translateY(-50%) scale(0); transition:transform 0.3s; opacity:0; }
+        .cadellac-name:hover::before { transform:translateY(-50%) scale(1); opacity:0.7; }
+
+        .swan-name { display:inline-block; transition:text-shadow 0.4s, color 0.4s; }
+        .swan-name:hover { color:#fff; text-shadow:0 0 20px #22d3ee, 0 0 40px rgba(34,211,238,0.5); animation:swanp 1s ease infinite alternate; }
+        @keyframes swanp { from{text-shadow:0 0 20px #22d3ee} to{text-shadow:0 0 40px #22d3ee, 0 0 80px rgba(34,211,238,0.3)} }
+
+        .virtue-name { display:inline-block; background:linear-gradient(90deg,#ef4444,#eab308); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; opacity:0.3; transition:opacity 0.3s; }
+        .virtue-name:hover { opacity:1; }
+
+        /* urgency ticker */
+        #urgency-ticker { position:fixed; bottom:48px; left:0; right:0; background:rgba(153,27,27,0.9); padding:4px 0; z-index:400; overflow:hidden; display:none; }
+        .ticker-inner { display:inline-block; white-space:nowrap; animation:ticker 22s linear infinite; font-size:9px; letter-spacing:0.3em; color:#fca5a5; text-transform:uppercase; }
+        @keyframes ticker { from{transform:translateX(100vw)} to{transform:translateX(-100%)} }
+
+        /* header panic */
+        @keyframes hpanic { 0%,100%{border-color:rgba(255,255,255,0.05)} 50%{border-color:rgba(239,68,68,0.5)} }
+        .hpanic { animation:hpanic 0.7s ease-in-out infinite; }
+
+        /* screen shake */
+        @keyframes shake { 0%,100%{transform:translate(0)} 15%{transform:translate(-3px,2px)} 30%{transform:translate(3px,-1px)} 45%{transform:translate(-2px,3px)} 60%{transform:translate(2px,-2px)} 75%{transform:translate(-1px,1px)} 90%{transform:translate(1px,-1px)} }
+        .shaking { animation:shake 0.4s ease; }
+
+        /* glitch active */
+        @keyframes gshake { 0%,100%{transform:translate(0)} 25%{transform:translate(-2px,1px)} 75%{transform:translate(2px,-1px)} }
+        .glitch-active { animation:gshake 0.08s infinite; }
+
+        /* warning popup */
+        #warn-pop { position:fixed; inset:0; z-index:800; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); }
+        #warn-pop.show { display:flex; }
+        .warn-box { border:1px solid rgba(239,68,68,0.5); background:rgba(3,3,3,0.98); padding:2rem; max-width:420px; width:90%; text-align:center; position:relative; }
+        .warn-box::before { content:''; position:absolute; top:-1px; left:-1px; width:12px; height:12px; border-top:2px solid #ef4444; border-left:2px solid #ef4444; }
+        .warn-box::after  { content:''; position:absolute; bottom:-1px; right:-1px; width:12px; height:12px; border-bottom:2px solid #ef4444; border-right:2px solid #ef4444; }
+
+        /* section divider */
+        hr.sd { border:none; border-top:1px solid rgba(255,255,255,0.04); margin:2rem 0; }
+
+        /* flux cards */
+        .fcard { border:1px solid rgba(34,211,238,0.12); background:rgba(0,0,0,0.5); padding:1.25rem; position:relative; }
+        .fcard::before { content:''; position:absolute; top:-1px; left:-1px; width:8px; height:8px; border-top:1px solid #22d3ee; border-left:1px solid #22d3ee; }
+
+        /* threat cards */
+        .tcard { border-left:2px solid rgba(153,27,27,0.4); background:rgba(0,0,0,0.4); padding:1rem 1.25rem; transition:all 0.3s; }
+        .tcard:hover { border-left-color:#991b1b; background:rgba(153,27,27,0.04); }
+
+        /* pulse flux */
+        @keyframes pf { 0%,100%{opacity:0.8;box-shadow:0 0 10px #22d3ee} 50%{opacity:0.3;box-shadow:0 0 30px #22d3ee} }
+        .pflux { animation:pf 2s infinite; }
+    </style>
+</head>
+
+<body class="grid-bg">
+
+    <div class="scanline"></div>
+    <div class="vignette"></div>
+    <div id="eyes-flash"></div>
+    <div id="noise-layer"></div>
+
+    <!-- WARNING POPUP -->
+    <div id="warn-pop">
+        <div class="warn-box">
+            <p class="text-[9px] text-red-500 tracking-[0.4em] uppercase mb-3 animate-pulse">⚠ AGENT_DELTA // INCOMING ⚠</p>
+            <p class="text-[11px] text-zinc-300 leading-relaxed mb-5" id="warn-msg"></p>
+            <button onclick="closeWarn()" style="padding:0.5rem 1.5rem; border:1px solid rgba(153,27,27,0.5); color:#ef4444; font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; background:transparent; cursor:pointer;">Understood. Keep moving.</button>
+        </div>
+    </div>
+
+            <!-- paste in <body> -->
+        <audio id="bgMusic" loop>
+            <source src="audio/dominion-theme.mp3" type="audio/mpeg">
+        </audio>
+
+    <!-- OVERLAY 1: AGENT DELTA -->
+    <div class="overlay" id="ov-agent">
+        <div class="agent-box" id="agentBox">
+            <p class="text-[9px] text-red-500 tracking-[0.4em] uppercase mb-4 animate-pulse">// Incoming Transmission // Agent_Delta</p>
+            <div id="agentText" class="text-[11px] text-zinc-300 leading-relaxed mb-6" style="min-height:100px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem;">
+                <span class="text-[9px] text-zinc-700 uppercase tracking-widest">Signal degrading...</span>
+                <span id="cdEl" class="text-[9px] text-red-800 uppercase tracking-widest" style="display:none;">Auto-closing in <span id="cdNum">5</span>s</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY 2: BIOMETRIC -->
+    <div class="overlay off" id="ov-bio">
+        <p class="text-[9px] text-yellow-500 tracking-[0.5em] uppercase mb-2" style="opacity:0.6;">// Identity Verification Required</p>
+        <p class="text-[11px] text-zinc-500 mb-10 uppercase tracking-widest">Place thumb on scanner to confirm identity</p>
+        <div class="bio-ring" id="bioRing" onclick="startBioScan()">
+            <div class="bio-scan-line" id="bioScanLine"></div>
+            <span class="text-[9px] text-yellow-500 uppercase tracking-widest text-center" style="position:relative;z-index:1;line-height:1.8;">PRESS<br>TO SCAN</span>
+        </div>
+        <p id="bioStatus" class="text-[10px] uppercase tracking-widest mt-8 text-zinc-700" style="height:1rem;"></p>
+        <div class="tbar mt-8" style="width:16rem;"><div class="tfill" id="bioBar"></div></div>
+        <p class="text-[9px] text-zinc-800 mt-2 uppercase tracking-widest">Time remaining</p>
+    </div>
+
+    <!-- OVERLAY 3: SEQUENCE -->
+    <div class="overlay off" id="ov-game">
+        <p class="text-[9px] text-red-500 tracking-[0.4em] uppercase mb-1 animate-pulse">// Security Protocol // Neural_Key_Sync</p>
+        <p class="text-[11px] text-zinc-500 mb-4 uppercase tracking-widest">Repeat the sequence before the window closes</p>
+        <div id="seq-display" style="display:flex; gap:0.75rem; margin-bottom:2rem; min-height:2rem; align-items:center;"></div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.75rem; margin-bottom:1.5rem;">
+            <button class="seq-btn" data-key="A" onclick="seqInput('A')">A</button>
+            <button class="seq-btn" data-key="B" onclick="seqInput('B')">B</button>
+            <button class="seq-btn" data-key="C" onclick="seqInput('C')">C</button>
+            <button class="seq-btn" data-key="D" onclick="seqInput('D')">D</button>
+        </div>
+        <p id="seq-status" class="text-[10px] uppercase tracking-widest text-zinc-700 mb-4" style="height:1rem;"></p>
+        <div class="tbar" style="width:20rem;"><div class="tfill" id="gameBar"></div></div>
+        <p class="text-[9px] text-zinc-800 mt-2 uppercase tracking-widest">Access window closing</p>
+    </div>
+
+    <!-- MAIN TERMINAL -->
+    <div id="main-terminal">
+
+        <!-- HEADER -->
+        <header id="main-header" style="height:5rem; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; align-items:center; padding:0 2.5rem; justify-content:space-between; background:#000; flex-shrink:0; position:relative; z-index:40;">
+            <div style="display:flex; align-items:center; gap:1.5rem;">
+                <span class="text-white font-orb" style="font-size:1.5rem; font-weight:900; font-style:italic; letter-spacing:-0.05em;">DOMINION_OS</span>
+                <span style="width:1px; height:1.5rem; background:#27272a;"></span>
+                <span class="text-yellow-500" style="font-size:9px; letter-spacing:0.4em; text-transform:uppercase; opacity:0.7;">Root_Session // [Ozymandias] // Clearance: ABSOLUTE</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1.5rem;">
+                <div id="chaos-display" style="display:none; font-size:9px; color:#ef4444; letter-spacing:0.3em; text-transform:uppercase;">
+                    ⚠ Eyes closing in: <span id="chaos-cd" style="font-weight:900; color:#f87171;">40</span>s
+                </div>
+                <span class="text-white font-orb" style="font-size:0.875rem; font-weight:900;">2026.04.28</span>
+            </div>
+        </header>
+
+        <!-- BODY -->
+        <div id="main-body">
+
+            <!-- SIDEBAR -->
+            <aside id="sidebar" class="cscroll">
+                <p style="font-size:10px; text-transform:uppercase; letter-spacing:0.6em; color:#3f3f46; margin-bottom:0.5rem;">// Core_Governance_Nodes</p>
+
+                <div class="mnode db" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#eab308; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">Archon Prime // Eternal</span>
+                    <h4 class="text-white" style="font-size:1.1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="ozy-name" data-text="Ozymandias Lykoxos">Ozymandias Lykoxos</span>
+                    </h4>
+                    <div class="dtext text-zinc-400">
+                        <p>Current iteration: <span style="color:#eab308;">Gen-12</span>. No confirmed biological origin. Publicly celebrated as a philanthropist — privately the unchallenged axis around which all Dominion power rotates.</p>
+                        <p style="margin-top:0.5rem;">Has survived 12 verified assassination attempts. All perpetrators: <span class="rx">████████████████</span>.</p>
+                        <p style="margin-top:0.5rem; color:#7f1d1d;">NOTE: Do NOT discuss clone-cycle scheduling in unsecured channels. Minimum 3 clearance levels above this terminal required.</p>
+                    </div>
+                </div>
+
+                <div class="mnode db" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#991b1b; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">Defense // The Sword</span>
+                    <h4 class="text-white" style="font-size:1.1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="kinjel-name">Madame Kinjel Temporal</span>
+                    </h4>
+                    <div class="dtext text-zinc-400">
+                        <p>Commands all three Dominion fleets. Oversees both <span style="color:#991b1b;">The Sword</span> (military) and <span style="color:#a855f7;">The Eyes</span> (intelligence). From an unbroken military bloodline stretching to the Pre-Collapse era.</p>
+                        <p style="margin-top:0.5rem;">Doctrine: Total genetic and cultural monoculture. Has proposed <span class="rx">████ Sanitation Protocol</span> for Sector 04 no fewer than three times. Denied each time. For now.</p>
+                        <p style="margin-top:0.5rem; font-style:italic; color:#52525b;">Known to despise Qasim. Relationship with Cadellac: professionally cordial, privately hostile.</p>
+                    </div>
+                </div>
+
+                <div class="mnode db" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#52525b; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">Internal Affairs // Net_Sec</span>
+                    <h4 class="text-white" style="font-size:1.1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="qasim-name">Chrystofloros Qasim</span>
+                    </h4>
+                    <div class="dtext text-zinc-400">
+                        <p>Controls the digital backbone of Olympus. Every comm, transaction, biometric pulse in Sector Zero passes through his infrastructure. <span style="color:#ca8a04;">He knows more than he admits.</span></p>
+                        <p style="margin-top:0.5rem;"><span style="color:#dc2626;">INTERNAL FLAG: PRIORITY WATCH.</span> Mapping Ozymandias' clone-degradation windows. Motivation: succession seizure. Has no ministerial allies. Has no need for them.</p>
+                    </div>
+                </div>
+
+                <div class="mnode db" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#15803d; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">Health // Transhumanism // Flux</span>
+                    <h4 class="text-white" style="font-size:1.1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="klein-name">Dante Klein</span>
+                    </h4>
+                    <div class="dtext text-zinc-400">
+                        <p>39. Heir to Klein Pharmaceutics. Acquired all Lux family Flux patents after the <span class="rx">Lux Incident</span> — strongly suspected of engineering it, including deaths of his own father and two siblings.</p>
+                        <p style="margin-top:0.5rem;">Has self-administered <span style="color:#4ade80;">Royal-grade Flux</span> in quantities lethal to unmodified tissue. His body no longer reads as fully biological. Tethered to Ozymandias via proprietary gene-lock.</p>
+                        <p style="margin-top:0.5rem; font-style:italic; color:#166534;">Klein Pharmaceutics controls 100% of global Flux supply. This is not incidental.</p>
+                    </div>
+                </div>
+
+                <div class="mnode db" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#7e22ce; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">The Eyes // Intel // Logistics</span>
+                    <h4 class="text-white" style="font-size:1.1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="cadellac-name">Lady Cadellac</span>
+                    </h4>
+                    <div class="dtext text-zinc-400">
+                        <p>Reports directly to Kinjel Temporal. Husband: <span style="color:#a855f7;">Royce Cadellac</span> — Cadellac Industries holds exclusive Dominion contracts for the global surveillance grid.</p>
+                        <p style="margin-top:0.5rem;">She knows where every body is buried. Literally. This is not a metaphor.</p>
+                        <p style="margin-top:0.5rem;">Current priority: <span style="color:#fff;">Virtue Harmonice (Belyayev)</span>. Erasure order pending Ozymandias sign-off.</p>
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid rgba(255,255,255,0.04); margin:0.75rem 0;"></div>
+                <p style="font-size:10px; text-transform:uppercase; letter-spacing:0.5em; color:#27272a; margin-bottom:0.5rem;">// Adjacent_Persons</p>
+
+                <div class="mnode" style="border:1px solid #1c1c1c;" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#92400e; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">Defector // Crown Asset</span>
+                    <h4 style="font-size:1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="virtue-name">Virtue Harmonice (Belyayev)</span>
+                    </h4>
+                    <div class="dtext text-zinc-500">
+                        <p>Former Centurion. Mother of <span style="color:#fff;">Gabriel (Belyayev)</span>. Holds classified Praetorian clearance codes from her service era — codes that have NOT been rotated. <span style="color:#dc2626;">Critical oversight.</span></p>
+                        <p style="margin-top:0.5rem;">Operating under Crown protection. Knowledge of Sector Zero's internal layout constitutes an existential intelligence breach.</p>
+                        <p style="margin-top:0.5rem; font-style:italic; color:#3f3f46;">Cadellac: "She does not need to be captured. She needs to not exist."</p>
+                    </div>
+                </div>
+
+                <div class="mnode" style="border:1px solid rgba(34,211,238,0.1);" onclick="toggleM(this)">
+                    <span style="font-size:9px; color:#22d3ee; font-weight:900; text-transform:uppercase; letter-spacing:0.2em;">The Jewel // Praetorian // Icon</span>
+                    <h4 class="text-white" style="font-size:1rem; font-weight:900; text-transform:uppercase; margin-top:0.25rem;">
+                        <span class="swan-name">Swan Rimmele-Lykoxos</span>
+                    </h4>
+                    <div class="dtext text-zinc-400">
+                        <p>Bio-age 41. Fixed. Simultaneously holds active rank in Praetorian, Centurion, and Eyes divisions. Her orders supersede ministerial authority in the field.</p>
+                        <p style="margin-top:0.5rem;">Married to Ozymandias. The arrangement is <span class="rx">███████████████████</span>.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <section id="content" class="cscroll">
+
+                <!-- OZYMANDIAS HERO -->
+                <div class="gb" style="padding:2rem; background:rgba(10,10,10,0.8); margin-bottom:2rem; position:relative;">
+                    <div style="position:absolute; inset:0; background:radial-gradient(ellipse at top left, rgba(234,179,8,0.04), transparent 60%); pointer-events:none;"></div>
+                    <div style="display:flex; justify-content:space-between; gap:2rem; align-items:flex-start;">
+                        <div style="flex:1;">
+                            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+                                <span style="background:#eab308; color:#000; padding:0.2rem 0.75rem; font-size:9px; font-weight:900; text-transform:uppercase; letter-spacing:0.3em;">Archon Prime</span>
+                                <span style="font-size:9px; color:#3f3f46; text-transform:uppercase; letter-spacing:0.2em;">// Gen-12 // Status: Active</span>
+                            </div>
+                            <h2 class="font-orb text-white" style="font-size:2.5rem; font-weight:900; text-transform:uppercase; letter-spacing:-0.02em; margin-bottom:0.25rem;">
+                                <span class="ozy-name" data-text="Ozymandias Lykoxos">Ozymandias Lykoxos</span>
+                            </h2>
+                            <p style="font-size:9px; color:#eab308; opacity:0.4; text-transform:uppercase; letter-spacing:0.2em; margin-bottom:1rem;">Age: Unknown // Height: 185cm // Origin: Classified</p>
+                            <p class="text-zinc-400" style="font-size:11px; line-height:1.8; max-width:600px;">
+                                The Dominion does not have a leader. The Dominion <em>is</em> Ozymandias. Twelve confirmed iterations. Twelve bodies. One unbroken will. He funds the megacorps that fund the ministers that govern the sectors — and none of them know it traces back to a single name.
+                            </p>
+                            <p class="text-zinc-500" style="font-size:11px; line-height:1.8; max-width:600px; margin-top:0.75rem;">
+                                Publicly: a philanthropist. Patron of medical research. The man who brought Flux to the masses as "medicine." Privately: the architect of every major political event in the last four decades. The Lux collapse. The Sector 04 reclassification. Swan's marriage.
+                            </p>
+                            <p style="font-size:10px; color:#7f1d1d; font-style:italic; margin-top:1rem;">To kill Ozymandias is to obliterate the brain entirely. Anything less — and he comes back.</p>
+                        </div>
+                        <div style="flex-shrink:0; text-align:right; border-left:1px solid #1c1c1c; padding-left:2rem; display:flex; flex-direction:column; gap:1rem;">
+                            <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Iteration</span><span class="text-yellow-500" style="font-size:1.25rem; font-weight:900;">Gen-12</span></div>
+                            <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Height</span><span class="text-white" style="font-size:1.25rem; font-weight:900;">185cm</span></div>
+                            <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Clearance</span><span class="text-white" style="font-size:1.25rem; font-weight:900;">ABSOLUTE</span></div>
+                            <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Threat Level</span><span style="font-size:1.25rem; font-weight:900; color:#dc2626;" class="animate-pulse">EXISTENTIAL</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FLUX DOSSIER -->
+                <p style="font-size:9px; color:#22d3ee; text-transform:uppercase; letter-spacing:0.5em; opacity:0.5; margin-bottom:1rem;">// Flux_Substance_Dossier // Klein_Pharmaceutics_Proprietary</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
+                    <div class="fcard">
+                        <h3 style="font-size:10px; color:#22d3ee; font-weight:900; text-transform:uppercase; letter-spacing:0.2em; margin-bottom:0.5rem;">Royal-Grade Flux</h3>
+                        <p class="text-zinc-400" style="font-size:10px; line-height:1.7;">Rapid cellular regeneration. Organ reconstruction within hours. Restricted to Praetorians and senior Dominion personnel. Overdose causes uncontrolled regeneration loops. Swan Rimmele is the current benchmark for tolerable maximum dosage.</p>
+                        <p style="font-size:10px; color:#dc2626; margin-top:0.5rem;">Kill method for Royal users: <strong>Total cranial obliteration. Nothing less will hold.</strong></p>
+                    </div>
+                    <div class="fcard">
+                        <h3 style="font-size:10px; color:#ca8a04; font-weight:900; text-transform:uppercase; letter-spacing:0.2em; margin-bottom:0.5rem;">"The Rot" — Street Flux</h3>
+                        <p class="text-zinc-400" style="font-size:10px; line-height:1.7;">Deliberately degraded Royal formula. Same regenerative trigger — wildly inferior execution. Heals wounds with <span style="color:#ca8a04;">massive scar tissue</span>. Repeated use: fused joints, asymmetric regrowth, necrotic patches. Neural dependency after 3 doses. Withdrawal: fatal in 60% of cases.</p>
+                        <p style="font-size:10px; color:#78350f; margin-top:0.5rem; font-style:italic;">Dominion markets this as "accessible healthcare."</p>
+                    </div>
+                </div>
+                <div class="fcard" style="margin-bottom:2rem;">
+                    <h3 style="font-size:10px; color:#52525b; font-weight:900; text-transform:uppercase; letter-spacing:0.2em; margin-bottom:0.5rem;">Flux Monopoly // Strategic Overview</h3>
+                    <p class="text-zinc-500" style="font-size:10px; line-height:1.7;">After the <span class="rx">Lux Incident</span>, Klein Pharmaceutics absorbed 100% of global Flux IP and production. All synthesis nodes are in Dominion-controlled territory. Reverse-engineering Flux outside Klein labs is punishable under the <span class="text-white">Transhumanism Sovereignty Act</span> — a law Dante Klein personally drafted. The Rot is distributed freely in Sector 04 and below. Royal-grade is strictly rationed upward. This is not healthcare. This is a leash.</p>
+                </div>
+
+                <hr class="sd">
+
+                <!-- THREAT INDEX -->
+                <p style="font-size:9px; color:#991b1b; text-transform:uppercase; letter-spacing:0.5em; opacity:0.5; margin-bottom:1rem;">// Active_Threat_Index</p>
+                <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:2rem;">
+                    <div class="tcard">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+                            <div>
+                                <span style="font-size:9px; color:#991b1b; text-transform:uppercase; letter-spacing:0.2em;">Priority: CRITICAL</span>
+                                <h4 class="text-white" style="font-size:0.875rem; font-weight:900; text-transform:uppercase;">The Crown</h4>
+                                <p class="text-zinc-500" style="font-size:10px; line-height:1.7; margin-top:0.25rem;">Rival power structure operating outside Dominion jurisdiction. Rigid succession hierarchy. Currently harboring Virtue Harmonice — a direct intelligence liability. The Crown's rigidity is both its strength and the vector Cadellac intends to fracture it through.</p>
+                            </div>
+                            <span style="font-size:9px; color:#dc2626; border:1px solid #7f1d1d; padding:0.2rem 0.5rem; flex-shrink:0;">ACTIVE</span>
+                        </div>
+                    </div>
+                    <div class="tcard">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+                            <div>
+                                <span style="font-size:9px; color:#c2410c; text-transform:uppercase; letter-spacing:0.2em;">Priority: HIGH</span>
+                                <h4 class="text-white" style="font-size:0.875rem; font-weight:900; text-transform:uppercase;">Sector 04 Insurgency</h4>
+                                <p class="text-zinc-500" style="font-size:10px; line-height:1.7; margin-top:0.25rem;">Sustained scavenger riots. Root cause: Rot dependency cycles combined with supply rationing. Temporal has requested military intervention three times. Ozymandias has refused — the unrest justifies further Sector reclassification and population displacement.</p>
+                            </div>
+                            <span style="font-size:9px; color:#ea580c; border:1px solid #9a3412; padding:0.2rem 0.5rem; flex-shrink:0;">ONGOING</span>
+                        </div>
+                    </div>
+                    <div class="tcard">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+                            <div>
+                                <span style="font-size:9px; color:#a16207; text-transform:uppercase; letter-spacing:0.2em;">Priority: INTERNAL WATCH</span>
+                                <h4 class="text-white" style="font-size:0.875rem; font-weight:900; text-transform:uppercase;">C. Qasim — Succession Risk</h4>
+                                <p class="text-zinc-500" style="font-size:10px; line-height:1.7; margin-top:0.25rem;">Mapping clone-degradation timelines. His infrastructure access makes him uniquely positioned to act during a succession gap. No overt hostile action — yet. Temporal has been quietly informed. Cadellac is watching every packet he routes.</p>
+                            </div>
+                            <span style="font-size:9px; color:#ca8a04; border:1px solid #854d0e; padding:0.2rem 0.5rem; flex-shrink:0;">MONITORED</span>
+                        </div>
+                    </div>
+                    <div class="tcard">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+                            <div>
+                                <span style="font-size:9px; color:#3f3f46; text-transform:uppercase; letter-spacing:0.2em;">Priority: LOW // CONTAINED</span>
+                                <h4 class="text-zinc-400" style="font-size:0.875rem; font-weight:900; text-transform:uppercase;">The Lux Remnants</h4>
+                                <p class="text-zinc-600" style="font-size:10px; line-height:1.7; margin-top:0.25rem;">Former Flux IP holders. Surviving family members have been <span class="rx">████████████████</span>. No organized resistance confirmed. Any resurgence is a Klein Pharmaceutics matter, not a Dominion one — per Ozymandias directive.</p>
+                            </div>
+                            <span style="font-size:9px; color:#52525b; border:1px solid #27272a; padding:0.2rem 0.5rem; flex-shrink:0;">CONTAINED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="sd">
+
+                <!-- SWAN HERO -->
+                <div style="position:relative; margin-bottom:2rem;">
+                    <div class="gb" style="padding:2rem; background:rgba(0,0,0,0.7); transition:border-color 0.5s;">
+                        <div style="position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(34,211,238,0.03), transparent 70%); pointer-events:none;"></div>
+                        <div style="display:flex; align-items:flex-start; gap:2.5rem; position:relative;">
+                            <div style="flex:1;">
+                                <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+                                    <span style="background:#22d3ee; color:#000; padding:0.2rem 0.75rem; font-size:9px; font-weight:900; text-transform:uppercase; letter-spacing:0.3em;">The Jewel</span>
+                                    <span style="font-size:9px; color:#3f3f46; text-transform:uppercase; letter-spacing:0.2em;">// Dominion's Living Proof</span>
+                                </div>
+                                <h2 class="font-orb text-white" style="font-size:2.25rem; font-weight:900; text-transform:uppercase; letter-spacing:-0.02em; margin-bottom:0.25rem;">
+                                    <span class="swan-name">Swan Rimmele-Lykoxos</span>
+                                </h2>
+                                <p style="font-size:9px; color:#22d3ee; opacity:0.35; text-transform:uppercase; letter-spacing:0.2em; margin-bottom:1rem;">Bio-Age: 41 [FIXED] // Height: 179cm // Clearance: MULTI-DIVISION</p>
+                                <p class="text-zinc-400" style="font-size:11px; line-height:1.8; max-width:550px;">
+                                    She is the Dominion's answer to every question about Flux. Living. Breathing. Perpetually 41. The advertisements don't need to say much — she's standing right there.
+                                </p>
+                                <p class="text-zinc-500" style="font-size:11px; line-height:1.8; max-width:550px; margin-top:0.75rem;">
+                                    Simultaneously holds active rank across Praetorian, Centurion, and Eyes divisions. In the field, her orders override ministerial authority. On camera, she smiles for the Flux campaigns. The public sees an icon. The ministers see a weapon with Ozymandias' name on it.
+                                </p>
+                                <p style="font-size:10px; color:#3f3f46; font-style:italic; margin-top:0.75rem;">The arranged marriage is not discussed. The file has been <span class="rx">██████████████████████</span>.</p>
+                            </div>
+                            <div style="flex-shrink:0; text-align:right; border-left:1px solid #1c1c1c; padding-left:2rem; display:flex; flex-direction:column; gap:1rem;">
+                                <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Bio-Age</span><span style="font-size:1.25rem; font-weight:900; color:#22d3ee;">41 [FIXED]</span></div>
+                                <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Height</span><span class="text-white" style="font-size:1.25rem; font-weight:900;">179cm</span></div>
+                                <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Flux Grade</span><span style="font-size:1.25rem; font-weight:900; color:#22d3ee;">ROYAL MAX</span></div>
+                                <div><span style="font-size:9px; color:#52525b; text-transform:uppercase; display:block;">Division</span><span class="text-white" style="font-size:0.75rem; font-weight:900;">PRAET / CENT / EYES</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALLIANCES -->
+                <p style="font-size:9px; color:#3f3f46; text-transform:uppercase; letter-spacing:0.5em; opacity:0.6; margin-bottom:1rem;">// Strategic_Alliances</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem; margin-bottom:3rem;">
+                    <div style="padding:1rem; border:1px solid #1c1c1c; background:rgba(0,0,0,0.4);">
+                        <h4 style="font-size:10px; color:#eab308; font-weight:900; text-transform:uppercase; margin-bottom:0.4rem;">Cadellac Industries</h4>
+                        <p style="font-size:9px; color:#3f3f46; line-height:1.6;">Global surveillance infrastructure. Royce Cadellac holds Dominion-exclusive contracts. The grid that watches everything — including this terminal.</p>
+                    </div>
+                    <div style="padding:1rem; border:1px solid #1c1c1c; background:rgba(0,0,0,0.4);">
+                        <h4 style="font-size:10px; color:#15803d; font-weight:900; text-transform:uppercase; margin-bottom:0.4rem;">Klein Pharmaceutics</h4>
+                        <p style="font-size:9px; color:#3f3f46; line-height:1.6;">Flux monopoly. Medical licensing. Transhumanism research. The carrot and the stick of Dominion social control wrapped in one corporation.</p>
+                    </div>
+                    <div style="padding:1rem; border:1px solid #1c1c1c; background:rgba(0,0,0,0.4);">
+                        <h4 style="font-size:10px; color:#52525b; font-weight:900; text-transform:uppercase; margin-bottom:0.4rem;">The Shadow Megacorps</h4>
+                        <p style="font-size:9px; color:#3f3f46; line-height:1.6;">At least <span class="rx">██</span> major corporations receive Ozymandias funding through shell entities. None of their boards know who holds the controlling interest.</p>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- FOOTER -->
+        <footer style="height:3rem; border-top:1px solid rgba(255,255,255,0.06); background:#000; display:flex; align-items:center; padding:0 2.5rem; justify-content:space-between; font-size:9px; text-transform:uppercase; letter-spacing:0.3em; flex-shrink:0; position:relative; z-index:40;">
+            <span style="color:#eab308; opacity:0.5;">Root_Authorized: Ozymandias // Absolute_Clearance_Verified</span>
+            <div style="display:flex; gap:1.5rem;">
+                <span style="color:#22d3ee;">Flux_Core: Optimal</span>
+                <span style="color:#991b1b;" class="animate-pulse">Active_Threats: Critical</span>
+                <span style="color:#3f3f46;">Eyes_Status: <span id="eyes-status">Scanning</span></span>
+            </div>
+        </footer>
+
+    </div><!-- end main-terminal -->
+
+    <div id="urgency-ticker">
+        <span class="ticker-inner">⚠ AGENT_DELTA: THEY ARE GETTING CLOSE — EXIT NOW — CAD_SEC_4 TRIANGULATING NODE_04 — DO NOT LINGER — THE EYES HAVE LOCKED YOUR VECTOR — EVACUATE IMMEDIATELY — SIGNAL DEGRADING FAST — ⚠ AGENT_DELTA: THEY ARE GETTING CLOSE — EXIT NOW —</span>
+    </div>
+
+    <script>
+    // ── STATE ──
+    let bioTimer=null, bioLeft=20, gameTimer=null, gameLeft=15, chaosId=null, chaosLeft=60;
+    let shakeTO=null, noiseTO=null, warnTO=null;
+    let showingSeq=false, sequence=[], playerInput=[], seqLen=4;
+    let noiseCount=0, warnIdx=0, chaosDone=false;
+    const KEYS=['A','B','C','D'];
+
+    const warnMsgs=[
+        "AGENT_DELTA >> They found the node. Not you — not yet. The Eyes are narrowing. You have maybe 20 seconds before the scan locks. Do NOT stop reading.",
+        "AGENT_DELTA >> CAD_SEC_4 just pinged your sector. I'm rerouting but I can't hold it. Keep moving. Don't you dare close that file.",
+        "AGENT_DELTA >> They know someone is in here. They don't have your ID yet. That window is closing FAST. Finish what you came for.",
+        "AGENT_DELTA >> Signal almost gone. Whatever you needed — I hope you got it. RUN."
+    ];
+
+    const agentLines=[
+        "AGENT_DELTA >> You're in. Good. Listen carefully.",
+        "",
+        "The Dominion doesn't know you're here — yet. I've bought you a window but it's closing fast. CAD_SEC_4 is already scanning Node_04 traffic.",
+        "",
+        "You need to verify your biometric and clear the neural-key sync before they triangulate. Don't slow down. Don't look twice at anything you don't need.",
+        "",
+        "I'll keep the feed clean as long as I can. Go."
+    ];
+
+    // ── TYPEWRITER ──
+    function typeLines(lines, el, speed, done) {
+        let li=0, ci=0;
+        el.innerHTML='';
+        function tick() {
+            if(li>=lines.length){ if(done) done(); return; }
+            if(ci===0){
+                const br = li>0 ? document.createElement('br') : null;
+                const sp = document.createElement('span');
+                sp.className='tl';
+                if(br) el.appendChild(br);
+                el.appendChild(sp);
+            }
+            const spans = el.querySelectorAll('.tl');
+            const cur = spans[spans.length-1];
+            if(ci < lines[li].length){
+                cur.textContent += lines[li][ci]; ci++;
+                setTimeout(tick, speed);
+            } else {
+                const gap = lines[li]==='' ? 50 : 120;
+                li++; ci=0;
+                setTimeout(tick, gap);
+            }
+        }
+        tick();
+    }
+
+    // ── LOAD ──
+    window.addEventListener('load', ()=>{
+        // Hide main terminal content but keep it visible structurally
+        document.getElementById('main-terminal').style.visibility='hidden';
+        gsap.from('#agentBox',{opacity:0,y:20,duration:0.6,ease:'power2.out',delay:0.3});
+        const music = document.getElementById('bgMusic');
+        music.volume = 0;
+        music.play().catch(()=>{});
+        gsap.to(music, { volume: 0.45, duration: 4, ease: 'power1.inOut' });
+        setTimeout(()=>{
+            typeLines(agentLines, document.getElementById('agentText'), 22, ()=>{
+                const cdEl=document.getElementById('cdEl');
+                const numEl=document.getElementById('cdNum');
+                cdEl.style.display='';
+                let n=5;
+                const cd=setInterval(()=>{
+                    n--; numEl.textContent=n;
+                    if(n<=0){ clearInterval(cd); showBio(); }
+                },1000);
+            });
+        },600);
+    });
+
+    // ── BIOMETRIC ──
+    function showBio(){
+        gsap.to('#ov-agent',{opacity:0,duration:0.3,onComplete:()=>{
+            document.getElementById('ov-agent').classList.add('off');
+            document.getElementById('ov-bio').classList.remove('off');
+            gsap.from('#ov-bio > *',{opacity:0,y:15,stagger:0.1,duration:0.5});
+            startBioTimer();
+        }});
+    }
+
+    function startBioTimer(){
+        bioLeft=20;
+        const bar=document.getElementById('bioBar');
+        bar.style.width='100%';
+        bioTimer=setInterval(()=>{
+            bioLeft-=0.1;
+            bar.style.width=((bioLeft/20)*100)+'%';
+            if(bioLeft<=5) bar.classList.add('danger');
+            if(bioLeft<=0){ clearInterval(bioTimer); accessDenied(); }
+        },100);
+    }
+
+    function startBioScan(){
+        clearInterval(bioTimer);
+        const ring=document.getElementById('bioRing');
+        ring.classList.add('scanning');
+        ring.innerHTML=`<div class="bio-scan-line" id="bioScanLine"></div><span style="font-size:9px;color:#22d3ee;text-transform:uppercase;letter-spacing:0.2em;position:relative;z-index:1;">SCANNING...</span>`;
+        gsap.to('#bioScanLine',{opacity:1,duration:0.2});
+        gsap.fromTo('#bioScanLine',{top:'10%'},{top:'90%',duration:1.5,ease:'power1.inOut',repeat:1,yoyo:true,onComplete:()=>{
+            ring.classList.remove('scanning'); ring.classList.add('success');
+            ring.innerHTML=`<span style="font-size:9px;color:#22d3ee;text-transform:uppercase;letter-spacing:0.2em;">ID_CONFIRMED</span>`;
+            document.getElementById('bioStatus').textContent='// Biometric accepted — proceeding to neural sync';
+            document.getElementById('bioStatus').style.color='#22d3ee';
+            document.getElementById('bioBar').style.width='100%';
+            document.getElementById('bioBar').classList.remove('danger');
+            setTimeout(showGame,1200);
+        }});
+    }
+
+    // ── SEQUENCE GAME ──
+    function showGame(){
+        document.getElementById('ov-bio').classList.add('off');
+        document.getElementById('ov-game').classList.remove('off');
+        gsap.from('#ov-game > *',{opacity:0,y:12,stagger:0.1,duration:0.4});
+        genSeq();
+    }
+
+    function genSeq(){
+        sequence=[];
+        for(let i=0;i<seqLen;i++) sequence.push(KEYS[Math.floor(Math.random()*KEYS.length)]);
+        playerInput=[];
+        document.getElementById('seq-status').textContent='Watch the sequence...';
+        document.getElementById('seq-status').style.color='';
+        playSeq();
+    }
+
+    function playSeq(){
+        showingSeq=true; setBtns(false);
+        const disp=document.getElementById('seq-display');
+        disp.innerHTML=sequence.map((k,i)=>`<span id="sd${i}" style="font-size:11px;color:#3f3f46;border:1px solid #1c1c1c;padding:0.25rem 0.75rem;text-transform:uppercase;">${k}</span>`).join('');
+        let i=0;
+        function flash(){
+            if(i>0){
+                const p=document.getElementById(`sd${i-1}`);
+                if(p){p.style.color='';p.style.borderColor='';p.style.boxShadow='';}
+                const pb=document.querySelector(`[data-key="${sequence[i-1]}"]`);
+                if(pb) pb.classList.remove('hl');
+            }
+            if(i>=sequence.length){ showingSeq=false; setBtns(true); document.getElementById('seq-status').textContent='Your turn. Repeat the sequence.'; startGameTimer(); return; }
+            const el=document.getElementById(`sd${i}`);
+            if(el){el.style.color='#eab308';el.style.borderColor='#eab308';el.style.boxShadow='0 0 10px rgba(234,179,8,0.4)';}
+            const btn=document.querySelector(`[data-key="${sequence[i]}"]`);
+            if(btn) btn.classList.add('hl');
+            i++; setTimeout(flash,600);
+        }
+        setTimeout(flash,500);
+    }
+
+    function setBtns(on){
+        document.querySelectorAll('.seq-btn').forEach(b=>{b.style.pointerEvents=on?'':'none';b.style.opacity=on?'':'0.4';});
+    }
+
+    function startGameTimer(){
+        gameLeft=15;
+        const bar=document.getElementById('gameBar');
+        bar.style.width='100%'; bar.classList.remove('danger');
+        gameTimer=setInterval(()=>{
+            gameLeft-=0.05;
+            bar.style.width=((gameLeft/15)*100)+'%';
+            if(gameLeft<=5) bar.classList.add('danger');
+            if(gameLeft<=0){ clearInterval(gameTimer); accessDenied(); }
+        },50);
+    }
+
+    function seqInput(key){
+        if(showingSeq) return;
+        clearInterval(gameTimer);
+        playerInput.push(key);
+        const idx=playerInput.length-1;
+        const btn=document.querySelector(`[data-key="${key}"]`);
+        if(sequence[idx]===key){
+            btn.classList.add('correct');
+            setTimeout(()=>btn.classList.remove('correct'),300);
+            if(playerInput.length===sequence.length){
+                clearInterval(gameTimer);
+                document.getElementById('seq-status').textContent='// Neural sync complete. Access granted.';
+                document.getElementById('seq-status').style.color='#22d3ee';
+                document.getElementById('gameBar').style.width='100%';
+                document.getElementById('gameBar').classList.remove('danger');
+                document.getElementById('gameBar').style.background='#22d3ee';
+                setTimeout(enterTerminal,1000);
+            } else { startGameTimer(); }
+        } else {
+            btn.classList.add('wrong');
+            setTimeout(()=>btn.classList.remove('wrong'),300);
+            document.getElementById('seq-status').textContent='// Error — re-syncing...';
+            document.getElementById('seq-status').style.color='#ef4444';
+            setBtns(false);
+            gsap.fromTo('#ov-game',{x:-4},{x:0,duration:0.05,repeat:6});
+            setTimeout(()=>{ playerInput=[]; document.getElementById('seq-status').textContent='Watch the sequence again...'; document.getElementById('seq-status').style.color=''; playSeq(); },800);
+        }
+    }
+
+    // ── ENTER TERMINAL ──
+    function enterTerminal(){
+        gsap.to('#ov-game',{opacity:0,duration:0.4,onComplete:()=>{
+            document.getElementById('ov-game').classList.add('off');
+            const mt=document.getElementById('main-terminal');
+            mt.style.visibility='visible';
+            gsap.from(mt,{opacity:0,duration:0.8,ease:'power2.out'});
+            startChaosSystem();
+        }});
+    }
+
+    // ── CHAOS SYSTEM ──
+    function startChaosSystem(){
+        chaosLeft=60;
+        const disp=document.getElementById('chaos-display');
+        const cd=document.getElementById('chaos-cd');
+
+        function schedShake(){
+            shakeTO=setTimeout(()=>{
+                if(chaosDone) return;
+                const mt=document.getElementById('main-terminal');
+                mt.classList.add('shaking');
+                setTimeout(()=>mt.classList.remove('shaking'),400);
+                schedShake();
+            }, 8000+Math.random()*7000);
+        }
+        schedShake();
+
+        function schedNoise(){
+            if(noiseCount>=2) return;
+            noiseTO=setTimeout(()=>{
+                if(chaosDone) return;
+                noiseCount++;
+                const nl=document.getElementById('noise-layer');
+                const mt=document.getElementById('main-terminal');
+                gsap.to(nl,{opacity:0.2,duration:0.1});
+                gsap.to(mt,{opacity:0,duration:0.1});
+                setTimeout(()=>{
+                    gsap.to(nl,{opacity:0,duration:0.5});
+                    gsap.to(mt,{opacity:1,duration:0.5});
+                    gsap.fromTo(mt,{x:5},{x:0,duration:0.05,repeat:8});
+                },4000);
+                schedNoise();
+            }, 20000+Math.random()*10000);
+        }
+        schedNoise();
+
+        function schedWarn(){
+            warnTO=setTimeout(()=>{
+                if(chaosDone || warnIdx>=warnMsgs.length) return;
+                showWarnPop(warnMsgs[warnIdx++]);
+                schedWarn();
+            }, 12000+Math.random()*8000);
+        }
+        schedWarn();
+
+        chaosId=setInterval(()=>{
+            chaosLeft--;
+            cd.textContent=chaosLeft;
+
+            if(chaosLeft<=30){
+                disp.style.display='';
+                document.getElementById('main-header').classList.add('hpanic');
+                document.getElementById('urgency-ticker').style.display='block';
+                document.getElementById('eyes-status').textContent='LOCKED';
+                document.getElementById('eyes-status').style.color='#ef4444';
+            }
+            if(chaosLeft<=10){
+                gsap.fromTo('#eyes-flash',{opacity:0.3},{opacity:0,duration:0.8});
+                document.querySelectorAll('.gb,.fcard,.tcard,.mnode').forEach(el=>{
+                    el.classList.add('glitch-active');
+                    setTimeout(()=>el.classList.remove('glitch-active'),140);
+                });
+            }
+            if(chaosLeft<=0){
+                clearInterval(chaosId); chaosDone=true;
+                [shakeTO,noiseTO,warnTO].forEach(clearTimeout);
+                triggerChaos();
+            }
+        },1000);
+    }
+
+    function showWarnPop(msg){
+        document.getElementById('warn-msg').textContent=msg;
+        const pop=document.getElementById('warn-pop');
+        pop.classList.add('show');
+        gsap.from('.warn-box',{opacity:0,scale:0.95,duration:0.3,ease:'power2.out'});
+        gsap.fromTo('#main-terminal',{x:-3},{x:0,duration:0.05,repeat:10});
+    }
+
+    function closeWarn(){
+        gsap.to('.warn-box',{opacity:0,scale:0.95,duration:0.2,onComplete:()=>{
+            document.getElementById('warn-pop').classList.remove('show');
+            gsap.set('.warn-box',{opacity:1,scale:1});
+        }});
+    }
+
+    function triggerChaos(){
+        document.getElementById('warn-pop').classList.remove('show');
+        const tl=gsap.timeline();
+        tl.to('#noise-layer',{opacity:0.3,duration:0.1})
+          .to('#main-terminal',{opacity:0,duration:0.1},'-=0.1')
+          .to('body',{backgroundColor:'#000',duration:0.1})
+          .fromTo('body',{x:8},{x:0,duration:0.04,repeat:22,ease:'none'},'-=0.1')
+          .to('#noise-layer',{opacity:0,duration:3.5,delay:0.5})
+          .call(()=>lockdown());
+    }
+
+    function lockdown(){
+    const music = document.getElementById('bgMusic');
+    function showScreen(){
+        document.body.innerHTML=`
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Share+Tech+Mono&display=swap');
+            *{box-sizing:border-box;margin:0;padding:0;}
+            body{background:#010101;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden;font-family:'Share Tech Mono',monospace;}
+            @keyframes blink{0%,100%{opacity:1}50%{opacity:0.1}}
+            @keyframes flk{0%,100%{opacity:1}45%{opacity:0.7}50%{opacity:0.15}55%{opacity:0.85}}
+            @keyframes sc{0%{top:-100px}100%{top:100%}}
+            .sl{background:linear-gradient(to bottom,transparent,rgba(234,179,8,0.03),transparent);height:100px;width:100%;position:fixed;top:0;left:0;animation:sc 6s linear infinite;pointer-events:none;}
+            .dt{animation:flk 1.2s ease-in-out infinite;font-family:'Orbitron',sans-serif;font-size:4rem;font-weight:900;color:#991b1b;text-transform:uppercase;letter-spacing:0.06em;line-height:1.1;}
+            .sb{color:#ef4444;font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;margin-top:1.5rem;animation:blink 0.8s ease-in-out infinite;display:block;}
+            .nt{color:#3f3f46;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;margin-top:0.75rem;display:block;}
+            .bk{margin-top:2rem;padding:0.5rem 1.5rem;border:1px solid rgba(153,27,27,0.4);color:rgba(200,50,50,0.7);font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;background:transparent;}
+            .bk:hover{border-color:#991b1b;color:#ef4444;background:rgba(153,27,27,0.1);}
+            .c{position:absolute;width:14px;height:14px;border-color:#991b1b;border-style:solid;}
+            .tl{top:20px;left:20px;border-width:2px 0 0 2px}.tr{top:20px;right:20px;border-width:2px 2px 0 0}.bl{bottom:20px;left:20px;border-width:0 0 2px 2px}.br{bottom:20px;right:20px;border-width:0 2px 2px 0}
+        </style>
+        <div class="sl"></div>
+        <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+        <div style="text-align:center;">
+            <p class="dt">DOMINION<br>ACCESS<br>DENIED</p>
+            <span class="sb">Unauthorized Access Detected // Terminal_Gene_Filter_Activated // The Eyes Are Watching</span>
+            <span class="nt">Session terminated. Biometric flagged. Return to main directory.</span>
+            <button class="bk" onclick="window.location.href='index.html'">← Return to Archive</button>
+        </div>`;
+    }
+
+    if(music && !music.paused){
+        let ticks = 0;
+        const glitch = setInterval(()=>{
+            music.playbackRate = ticks % 2 === 0 ? 1.9 : 0.6;
+            music.volume = Math.max(0, music.volume - 0.09);
+            ticks++;
+            if(ticks >= 10){ clearInterval(glitch); music.pause(); showScreen(); }
+        }, 80);
+    } else {
+        showScreen();
+    }
+}
+
+    function accessDenied(){
+        gsap.to('.overlay:not(.off)',{opacity:0,duration:0.15,onComplete:lockdown});
+    }
+
+    function toggleM(el){
+        const was=el.classList.contains('open');
+        document.querySelectorAll('.mnode').forEach(n=>n.classList.remove('open'));
+        if(!was){
+            el.classList.add('open');
+            const dt=el.querySelector('.dtext');
+            if(dt) gsap.fromTo(dt,{opacity:0,y:-4},{opacity:0.7,y:0,duration:0.35});
+        }
+    }
+    </script>
+</body>
+</html>

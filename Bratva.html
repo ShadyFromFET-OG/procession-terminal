@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive // Political - Poltanov-Vasiliev</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['Share Tech Mono', 'monospace'] },
+                    colors: {
+                        blame: { void: '#020202', dust: '#d1d5db', iron: '#18181b', hazard: '#facc15', cold: '#38bdf8', blood: '#991b1b' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #38bdf8; }
+        
+        /* Frost Overlay */
+        .frost-pane { background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, transparent 100%); }
+        
+        /* Jitter Animation */
+        @keyframes jitter {
+            0% { transform: translate(0); }
+            10% { transform: translate(-1px, 1px); }
+            20% { transform: translate(1px, -1px); }
+            100% { transform: translate(0); }
+        }
+        .shiver { animation: jitter 0.2s infinite; animation-play-state: paused; }
+        .shiver:hover { animation-play-state: running; }
+    </style>
+</head>
+<body class="bg-blame-void text-zinc-400 font-mono overflow-hidden">
+
+    <div class="fixed top-0 left-0 w-full h-16 z-[100] bg-sky-950/10 backdrop-blur-md border-b border-sky-500/20 flex items-center px-10">
+        <div class="flex items-center gap-8 w-full">
+            <a href="index.html" class="text-[10px] tracking-[0.4em] text-sky-200 hover:text-white transition-colors">[ BACK_TO_MENU ]</a>
+            <div class="h-4 w-[1px] bg-sky-900"></div>
+            <span class="text-[10px] tracking-[0.4em] text-sky-500 font-bold uppercase italic">Status: Unorthodox_Unification_Complete</span>
+        </div>
+    </div>
+
+    <main class="flex h-screen w-full pt-16">
+        
+        <div class="w-2/5 h-full relative border-r border-sky-500/10 bg-[#030303] flex flex-col p-12 frost-pane">
+            <div id="hierarchy-container" class="opacity-0 space-y-8">
+                <div class="text-[10px] uppercase opacity-30 tracking-[0.5em]">United_Bratva_Command</div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2 border-l-2 border-sky-500 pl-4 py-4 bg-sky-500/5">
+                        <span class="text-[9px] text-sky-400 font-bold uppercase tracking-widest">Pakhan (P)</span>
+                        <h2 class="text-lg text-white font-black uppercase leading-tight">Poltanov</h2>
+                        <div class="w-4 h-4 rounded-full border border-sky-500/50 flex items-center justify-center text-[8px]">F</div>
+                    </div>
+                    <div class="space-y-2 border-r-2 border-zinc-700 pr-4 py-4 bg-zinc-900/20 text-right">
+                        <span class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">Pakhan (V)</span>
+                        <h2 class="text-lg text-white font-black uppercase leading-tight">Vasiliev</h2>
+                        <div class="w-4 h-4 rounded-full border border-zinc-700 flex items-center justify-center text-[8px] ml-auto">M</div>
+                    </div>
+                </div>
+
+                <div class="space-y-6 pt-4">
+                    <div class="flex items-center gap-4 group shiver">
+                        <div class="w-2 h-[1px] bg-sky-500"></div>
+                        <span class="text-sm uppercase tracking-wider text-zinc-300">Arkady Karlosky <span class="text-[10px] text-sky-600 ml-2">// Enforcer</span></span>
+                    </div>
+                    <div class="flex items-center gap-4 group shiver">
+                        <div class="w-2 h-[1px] bg-sky-500"></div>
+                        <span class="text-sm uppercase tracking-wider text-zinc-300">Romanov <span class="text-[10px] text-sky-600 ml-2">// Logistics</span></span>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-10 border-t border-sky-900/30">
+                    <p class="text-[10px] leading-relaxed text-sky-900 uppercase font-black italic">
+                        "Two bloodlines, one shadow. Separation is death."
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-3/5 h-full p-20 flex flex-col custom-scrollbar overflow-y-auto bg-blame-void">
+            
+            <header class="mb-16 opacity-0" id="main-header">
+                <div class="flex items-center gap-4 mb-2">
+                    <span class="text-xs bg-sky-950/30 px-2 py-0.5 border border-sky-500/30 text-sky-400">CLASS: BRATVA</span>
+                    <span class="text-xs bg-zinc-900 px-2 py-0.5 border border-zinc-800">MONOCULTURE</span>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black text-white uppercase tracking-tighter leading-none">Poltanov<br>-Vasiliev</h1>
+                <p class="text-sky-500 text-xs tracking-[0.6em] mt-6 uppercase">Dual-House Unification // Siberian Industrialists</p>
+            </header>
+
+            <section class="space-y-16 max-w-2xl">
+                
+                <div class="data-block opacity-0 translate-y-10">
+                    <h3 class="text-xs text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">Intelligence Summary</h3>
+                    <p class="text-sm leading-relaxed text-zinc-400">
+                        An unprecedented unification event occurred in Sector 07. The <span class="text-sky-400 font-bold">Poltanov</span> and <span class="text-zinc-200 font-bold">Vasiliev</span> families, historically rivals, merged via a strategic marriage between their Pakhans. This has created an industrial juggernaut controlling the cold-storage vaults and heavy machinery of the lower-mid strata.
+                    </p>
+                </div>
+
+                <div class="data-block opacity-0 translate-y-10 bg-sky-950/10 border border-sky-900/30 p-8">
+                    <h3 class="text-[10px] text-sky-500 mb-8 tracking-[0.3em] uppercase italic">Diplomatic Friction Map</h3>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-2 uppercase">
+                                <span class="text-sky-400 font-bold">Poltanov: Loyalist</span>
+                                <span class="text-zinc-600">Vasiliev: Skeptical</span>
+                            </div>
+                            <div class="h-2 w-full bg-zinc-900 flex">
+                                <div class="h-full bg-sky-500 w-1/2 border-r border-black animate-pulse"></div>
+                                <div class="h-full bg-zinc-700 w-[20%]"></div>
+                            </div>
+                            <p class="text-[9px] mt-2 opacity-50 uppercase tracking-widest text-center">Subject: THE CROWN</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-2 uppercase">
+                                <span class="text-red-600 font-bold">Total Hostility</span>
+                            </div>
+                            <div class="h-2 w-full bg-zinc-900">
+                                <div class="h-full bg-red-600 w-full shadow-[0_0_10px_#991b1b]"></div>
+                            </div>
+                            <p class="text-[9px] mt-2 opacity-50 uppercase tracking-widest text-center">Subject: THE DOMINION</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-block opacity-0 translate-y-10">
+                    <h3 class="text-xs text-white border-b border-zinc-800 pb-2 mb-6 tracking-[0.3em] uppercase">Field Personnel</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-6 border border-zinc-900 hover:border-sky-800 transition-all group">
+                            <span class="text-[9px] text-sky-500 block mb-2 font-black uppercase">Arkady Karlosky</span>
+                            <p class="text-[11px] leading-tight text-zinc-500">Lead enforcer for the Poltanov wing. Heavy emphasis on kinetic weaponry and sector-wide intimidation.</p>
+                        </div>
+                        <div class="p-6 border border-zinc-900 hover:border-sky-800 transition-all group">
+                            <span class="text-[9px] text-sky-500 block mb-2 font-black uppercase">Romanov</span>
+                            <p class="text-[11px] leading-tight text-zinc-500">The Vasiliev backbone. Oversees the flow of scavenged resources and automated storage logic.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="mt-20 pt-10 border-t border-zinc-900 flex justify-between items-center opacity-30">
+                <span class="text-[8px] tracking-widest uppercase">Encryption: SIBERIAN_ICE_LAYER</span>
+                <span class="text-[8px] tracking-widest uppercase">Archive_Complete_2026</span>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            // 1. Split-screen Entrance
+            tl.to("#hierarchy-container", { opacity: 1, duration: 1 })
+              .from(".hierarchy-item", { x: -30, stagger: 0.1, duration: 0.8 }, "-=0.5")
+              .to("#main-header", { opacity: 1, y: 0, duration: 1 }, "-=0.8")
+              
+            // 2. Cascading Data Reveal
+              .to(".data-block", { 
+                  opacity: 1, 
+                  y: 0, 
+                  stagger: 0.3, 
+                  duration: 1, 
+                  ease: "power3.out" 
+              }, "-=0.5");
+
+            // 3. Subtle background frost flicker
+            gsap.to(".frost-pane", {
+                opacity: 0.8,
+                duration: 0.1,
+                repeat: -1,
+                yoyo: true,
+                ease: "steps(1)"
+            });
+        });
+    </script>
+</body>
+</html>
